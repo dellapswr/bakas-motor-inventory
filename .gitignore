@@ -1,0 +1,73 @@
+# ==========================================
+# Bakas Motor Inventory - A26-CS209
+# ==========================================
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.template
+.streamlit/secrets.toml
+secrets.json
+credentials.json
+service-account*.json
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Node.js, React and Express
+node_modules/
+dist/
+build/
+.vite/
+.npm/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Testing and coverage
+coverage/
+.coverage
+htmlcov/
+
+# Deployment
+.vercel/
+.netlify/
+
+# Database backups and private data
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+data/private/
+data/raw/
+
+# IDE and editor
+.vscode/
+.idea/
+*.swp
+
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+temp/
+tmp/
