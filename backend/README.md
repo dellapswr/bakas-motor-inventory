@@ -233,7 +233,6 @@ src/
   security/       Pembuatan dan verifikasi JWT
   server/         Konfigurasi aplikasi Express
   scripts/        Seeder akun owner dan staff testing
-test/             Tes otomatis Node.js
 ```
 
 ## Catatan
