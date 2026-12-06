@@ -1,0 +1,12 @@
+
+name: bakas-dashboard
+
+channels:
+  - defaults
+
+dependencies:
+  - python=3.13.18
+  - pandas=2.3.3
+  - numpy=2.5.4
+  - streamlit=1.67.0
+  - plotly=7.1.0
