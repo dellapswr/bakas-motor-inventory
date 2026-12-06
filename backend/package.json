@@ -1,0 +1,30 @@
+{
+  "name": "bakas-motor-backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start:prod": "node ./src/server.js",
+    "start:dev": "nodemon ./src/server.js",
+    "migrate": "node -r dotenv/config ./node_modules/node-pg-migrate/bin/node-pg-migrate.js",
+    "seed:owner": "node ./src/scripts/seed-owner.js",
+    "seed:test-user": "node ./src/scripts/seed-test-user.js",
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "joi": "^18.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "nanoid": "^6.0.2",
+    "node-pg-migrate": "^9.0.0",
+    "nodemon": "^3.1.14",
+    "pg": "^8.23.1"
+  }
+}
