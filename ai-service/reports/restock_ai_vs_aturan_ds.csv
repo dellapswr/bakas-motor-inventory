@@ -1,0 +1,105 @@
+item_id,nama,stok,stok_min,prediksi_7hari,prioritas_ai,qty_ai,status_ds,qty_ds
+SPR-0001,Oli Mesin Matic 10W-30 0.8L,19,14,3.63,rendah,0,Aman,0
+SPR-0002,Oli Mesin Matic 10W-40 0.8L,19,14,3.88,rendah,0,Aman,0
+SPR-0003,Oli Mesin Sport 10W-40 1L,19,13,2.68,rendah,0,Aman,0
+SPR-0004,Oli Mesin Sport 20W-50 1L,12,9,4.46,sedang,2,Aman,0
+SPR-0005,Oli Mesin Full Synthetic 1L,19,10,2.83,rendah,0,Aman,0
+SPR-0006,Oli Mesin Semi Synthetic 0.8L,20,14,4.57,rendah,0,Aman,0
+SPR-0007,Oli Mesin MPX1 0.8L,17,14,3.38,sedang,1,Aman,0
+SPR-0008,Oli Mesin MPX2 0.8L,18,14,4.0,rendah,0,Aman,0
+SPR-0009,Oli Mesin Yamalube Matic 0.8L,22,13,5.1,rendah,0,Aman,0
+SPR-0010,Oli Mesin Yamalube Sport 1L,17,9,2.36,rendah,0,Aman,0
+SPR-0011,Oli Mesin Ecstar 0.8L,13,10,4.89,sedang,2,Aman,0
+SPR-0012,Oli Mesin Gardan Matic 120ml,14,11,3.38,sedang,1,Aman,0
+SPR-0013,Oli Mesin Gardan Matic 140ml,14,11,3.38,sedang,1,Aman,0
+SPR-0014,Oli Mesin Matic 10W-30 1L,22,12,3.51,rendah,0,Aman,0
+SPR-0015,Oli Mesin Matic 10W-40 1L,22,12,4.46,rendah,0,Aman,0
+SPR-0016,Oli Mesin Matic 20W-40 0.8L,10,10,4.12,tinggi,5,Perlu Restock,9
+SPR-0017,Oli Mesin Matic 20W-50 0.8L,17,11,4.0,rendah,0,Aman,0
+SPR-0018,Oli Mesin Bebek 10W-30 0.8L,13,9,4.23,sedang,1,Aman,0
+SPR-0019,Oli Mesin Bebek 20W-40 0.8L,13,10,3.38,sedang,1,Aman,0
+SPR-0020,Oli Mesin Sport 10W-30 1L,16,8,3.51,rendah,0,Aman,0
+SPR-0021,Oli Mesin Sport 15W-50 1L,25,12,3.11,rendah,0,Aman,0
+SPR-0022,Oli Mesin Synthetic 5W-30 1L,19,14,3.63,rendah,0,Aman,0
+SPR-0023,Oli Mesin Synthetic 10W-40 1L,14,8,3.11,rendah,0,Aman,0
+SPR-0024,Oli Mesin Mineral 20W-50 1L,16,10,3.51,rendah,0,Aman,0
+SPR-0025,Oli Mesin Premium Matic 0.8L,20,12,4.12,rendah,0,Aman,0
+SPR-0026,Oli Mesin Premium Sport 1L,17,12,3.88,rendah,0,Aman,0
+SPR-0027,Kampas Rem Depan Cakram Matic,7,8,3.92,tinggi,5,Perlu Restock,8
+SPR-0028,Kampas Rem Belakang Tromol Matic,21,10,4.8,rendah,0,Aman,0
+SPR-0029,Kampas Rem Depan Cakram Bebek,12,7,5.27,sedang,1,Aman,0
+SPR-0030,Kampas Rem Belakang Tromol Bebek,16,11,4.56,rendah,0,Aman,0
+SPR-0031,Kampas Rem Depan Cakram Sport,13,10,4.18,sedang,2,Aman,0
+SPR-0032,Kampas Rem Belakang Cakram Sport,14,7,2.88,rendah,0,Aman,0
+SPR-0033,Kampas Rem Cakram Keramik,16,8,3.2,rendah,0,Aman,0
+SPR-0034,Kampas Rem Cakram Racing,16,12,3.92,rendah,0,Aman,0
+SPR-0035,Kampas Rem Tromol Standar,17,10,3.35,rendah,0,Aman,0
+SPR-0036,Kampas Rem Depan Vario,9,8,5.6,sedang,5,Aman,0
+SPR-0037,Kampas Rem Belakang Vario,19,10,3.04,rendah,0,Aman,0
+SPR-0038,Kampas Rem Depan Beat,7,10,4.8,tinggi,8,Perlu Restock,14
+SPR-0039,Kampas Rem Belakang Beat,4,8,5.04,tinggi,10,Perlu Restock,12
+SPR-0040,Kampas Rem Depan Vario 125,7,8,3.64,tinggi,5,Perlu Restock,9
+SPR-0041,Kampas Rem Depan Vario 150,14,12,5.04,sedang,4,Aman,0
+SPR-0042,Kampas Rem Depan Vario 160,18,10,4.68,rendah,0,Aman,0
+SPR-0043,Kampas Rem Belakang Vario 125,22,12,4.05,rendah,0,Aman,0
+SPR-0044,Kampas Rem Depan Scoopy,13,8,4.31,rendah,0,Aman,0
+SPR-0045,Kampas Rem Belakang Scoopy,10,10,4.18,tinggi,5,Perlu Restock,10
+SPR-0046,Kampas Rem Depan PCX,11,8,4.18,sedang,2,Aman,0
+SPR-0047,Kampas Rem Belakang PCX,20,10,5.04,rendah,0,Aman,0
+SPR-0048,Kampas Rem Depan NMAX,13,12,5.6,sedang,5,Aman,0
+SPR-0049,Kampas Rem Belakang NMAX,10,10,4.44,tinggi,5,Perlu Restock,10
+SPR-0050,Kampas Rem Depan Aerox,10,8,4.44,sedang,3,Aman,0
+SPR-0051,Kampas Rem Depan Mio,13,11,3.04,sedang,2,Aman,0
+SPR-0052,Kampas Rem Depan Supra X,13,8,5.71,sedang,1,Aman,0
+SPR-0053,Ban Tubeless 70/90-14,12,8,2.25,rendah,0,Aman,0
+SPR-0054,Ban Tubeless 80/90-14,11,8,1.75,rendah,0,Aman,0
+SPR-0055,Ban Tubeless 90/90-14,6,5,1.64,sedang,1,Aman,0
+SPR-0056,Ban Tubeless 100/80-14,12,9,2.16,rendah,0,Aman,0
+SPR-0057,Ban Tubeless 80/90-17,14,8,2.25,rendah,0,Aman,0
+SPR-0058,Ban Tubeless 90/80-17,10,9,2.25,sedang,2,Aman,0
+SPR-0059,Ban Tubeless 70/90-17,10,6,1.64,rendah,0,Aman,0
+SPR-0060,Ban Tubeless 80/100-17,12,8,1.96,rendah,0,Aman,0
+SPR-0061,Ban Tubeless 90/80-17 Sport,11,8,2.52,rendah,0,Aman,0
+SPR-0062,Ban Dalam Ring 14,6,5,1.53,sedang,1,Aman,0
+SPR-0063,Ban Dalam Ring 17,12,6,1.75,rendah,0,Aman,0
+SPR-0064,Ban Luar Motif Sport 80/90-14,11,6,2.06,rendah,0,Aman,0
+SPR-0065,Ban Luar Motif Sport 90/90-14,11,7,1.86,rendah,0,Aman,0
+SPR-0066,Ban Tubeless 60/90-14,5,5,1.86,tinggi,2,Perlu Restock,5
+SPR-0067,Ban Tubeless 100/90-14,8,6,1.4,rendah,0,Aman,0
+SPR-0068,Ban Tubeless 110/80-14,13,7,2.16,rendah,0,Aman,0
+SPR-0069,Ban Tubeless 120/70-14,5,6,2.35,tinggi,4,Perlu Restock,7
+SPR-0070,Ban Tubeless 70/80-17,9,8,1.75,sedang,1,Aman,0
+SPR-0071,Ban Tubeless 90/90-17,16,8,1.75,rendah,0,Aman,0
+SPR-0072,Ban Tubeless 100/80-17,6,5,1.86,sedang,1,Aman,0
+SPR-0073,Ban Tubeless 100/70-17,14,7,1.96,rendah,0,Aman,0
+SPR-0074,Ban Tubeless 110/70-17,9,8,2.35,sedang,2,Aman,0
+SPR-0075,Ban Tubeless 120/70-17,6,5,2.06,sedang,2,Aman,0
+SPR-0076,Ban Tubeless 130/70-17,15,8,2.25,rendah,0,Aman,0
+SPR-0077,Ban Tubeless 80/80-17,11,6,1.64,rendah,0,Aman,0
+SPR-0078,Ban Dalam Ring 16,13,6,1.53,rendah,0,Aman,0
+SPR-0079,Aki Kering 12V 3.5Ah,9,5,1.9,rendah,0,Aman,0
+SPR-0080,Aki Kering 12V 4Ah,9,7,1.24,rendah,0,Aman,0
+SPR-0081,Aki Kering 12V 5Ah,7,8,3.37,tinggi,5,Perlu Restock,8
+SPR-0082,Aki Kering 12V 6Ah,13,8,2.13,rendah,0,Aman,0
+SPR-0083,Aki Kering 12V 7Ah,9,8,2.93,sedang,2,Aman,0
+SPR-0084,Aki Basah 12V 5Ah,6,5,1.78,sedang,1,Aman,0
+SPR-0085,Aki Basah 12V 6Ah,9,8,1.78,sedang,1,Aman,0
+SPR-0086,Aki Basah 12V 7Ah,5,4,2.24,sedang,2,Aman,0
+SPR-0087,Aki MF 12V 3.5Ah,8,6,3.11,sedang,2,Aman,0
+SPR-0088,Aki MF 12V 5Ah,10,7,2.13,rendah,0,Aman,0
+SPR-0089,Aki MF 12V 6Ah,6,5,2.84,sedang,2,Aman,0
+SPR-0090,Aki Motor Matic 12V,9,8,2.55,sedang,2,Aman,0
+SPR-0091,Aki Motor Sport 12V,5,4,2.13,sedang,2,Aman,0
+SPR-0092,Aki Kering 12V 2.5Ah,7,4,1.78,rendah,0,Aman,0
+SPR-0093,Aki Kering 12V 3Ah,12,6,1.66,rendah,0,Aman,0
+SPR-0094,Aki Kering 12V 4.2Ah,6,5,2.35,sedang,2,Aman,0
+SPR-0095,Aki Kering 12V 4.5Ah,9,8,1.9,sedang,1,Aman,0
+SPR-0096,Aki Kering 12V 5.5Ah,6,4,2.02,sedang,1,Aman,0
+SPR-0097,Aki Kering 12V 6.5Ah,9,5,1.24,rendah,0,Aman,0
+SPR-0098,Aki Kering 12V 7.5Ah,10,6,1.53,rendah,0,Aman,0
+SPR-0099,Aki Kering 12V 9Ah,11,6,2.13,rendah,0,Aman,0
+SPR-0100,Aki MF 12V 4Ah,15,8,1.39,rendah,0,Aman,0
+SPR-0101,Aki MF 12V 5.5Ah,8,4,1.53,rendah,0,Aman,0
+SPR-0102,Aki MF 12V 7Ah,6,6,2.45,tinggi,3,Perlu Restock,7
+SPR-0103,Aki Basah 12V 4Ah,7,6,1.78,sedang,1,Aman,0
+SPR-0104,Aki Basah 12V 9Ah,9,5,2.45,rendah,0,Aman,0
