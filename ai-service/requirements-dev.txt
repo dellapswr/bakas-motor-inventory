@@ -1,0 +1,6 @@
+# Dependensi untuk PENGEMBANGAN: notebook, tes, dan pembuatan model. Server deploy tidak membutuhkannya.
+-r requirements.txt
+pandas==3.1.1
+httpx==0.28.1
+pytest==9.2.0
+ipykernel==7.4.0
