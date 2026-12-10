@@ -1,0 +1,9 @@
+pemeriksaan,jumlah,tindakan
+tanggal transaksi tidak valid,0,tidak ada yang perlu ditangani
+baris atau ID transaksi ganda,0,tidak ada yang perlu ditangani
+quantity kosong atau <= 0,0,tidak ada yang perlu ditangani
+SKU di transaksi tidak ada di master,0,tidak ada yang perlu ditangani
+SKU dengan stok berjalan negatif,0,tidak ada yang perlu ditangani
+order_date kosong pada transaksi OUT,2308,"dipertahankan kosong (tidak relevan untuk barang keluar, disengaja oleh tim DS)"
+total baris transaksi yang dibuang,0,tidak ada
+hari tanpa barang keluar diisi 0 pada deret harian,4172,diisi 0 (sel SKU x hari)
