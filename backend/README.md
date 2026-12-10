@@ -2,6 +2,10 @@
 
 Backend REST API untuk aplikasi manajemen inventaris Bengkel Bakas Motor. Proyek menggunakan Node.js, Express, PostgreSQL, JWT, dan dapat meneruskan permintaan AI ke layanan FastAPI jika layanan tersebut tersedia.
 
+Kontrak lengkap endpoint, request/response, otorisasi, dan error tersedia di [kontrak-api-bakas-motor.md](./kontrak-api-bakas-motor.md).
+Struktur tabel, kolom, batasan, dan relasi PostgreSQL dijelaskan di [struktur-data-bakas-motor.md](./struktur-data-bakas-motor.md).
+Ringkasan tes otomatis, migrasi, dan seeder tersedia di [hasil-pengujian-bakas-motor.md](./hasil-pengujian-bakas-motor.md).
+
 ## Fitur
 
 - Login dengan username dan password, menggunakan JWT.
@@ -43,6 +47,7 @@ Backend REST API untuk aplikasi manajemen inventaris Bengkel Bakas Motor. Proyek
    REFRESH_TOKEN_TTL=7d
    AI_SERVICE_URL=http://localhost:8000
    AI_SERVICE_TIMEOUT_MS=40000
+   AI_INTERNAL_KEY=
    ```
 
    Buat dua secret berbeda dengan menjalankan perintah berikut dua kali, lalu isi masing-masing ke `ACCESS_TOKEN_KEY` dan `REFRESH_TOKEN_KEY`:
@@ -52,6 +57,10 @@ Backend REST API untuk aplikasi manajemen inventaris Bengkel Bakas Motor. Proyek
    ```
 
    Secret minimal 32 byte; jangan membagikan atau meng-commit `.env`.
+   Jika `INTERNAL_API_KEY` di layanan AI diaktifkan, isi `AI_INTERNAL_KEY` di backend
+   dengan nilai yang sama. Backend akan mengirimkannya melalui header `X-Internal-Key`
+   pada setiap permintaan ke layanan AI. Gunakan nilai acak yang kuat dan simpan di
+   environment masing-masing layanan, jangan di source code.
 
 4. Pasang dependency:
 
@@ -227,13 +236,39 @@ Collection menguji login, pembuatan/pembacaan staff, barang, transaksi, rekomend
 
 ```text
 migrations/       Migrasi skema PostgreSQL
+postman/          Koleksi Postman
 src/
   services/       Modul auth, users, items, transactions, dan AI
   middlewares/    Autentikasi, validasi, dan penanganan error
   security/       Pembuatan dan verifikasi JWT
   server/         Konfigurasi aplikasi Express
   scripts/        Seeder akun owner dan staff testing
+test/             Tes otomatis Node.js
 ```
+
+## Pengujian
+
+Jalankan tes otomatis dengan:
+
+```bash
+npm test
+```
+
+Tes unit menggunakan test runner bawaan Node.js dan tidak memerlukan database.
+Jika `TEST_DATABASE_URL` tidak diatur, pemeriksaan integrasi skema refresh token dan aturan hapus barang akan dilewati.
+
+Untuk menjalankan tes integrasi, gunakan database PostgreSQL khusus testing yang baru dengan nama mengandung `test`. Jangan gunakan database test yang masih memiliki riwayat migrasi lama. Jalankan baseline migrasi pada database tersebut sebelum tes. Contoh PowerShell:
+
+```powershell
+$env:TEST_DATABASE_URL = "postgres://USER:PASSWORD@localhost:5432/bakas_motor_test"
+$env:DATABASE_URL = $env:TEST_DATABASE_URL
+npm run migrate up
+npm test
+Remove-Item Env:DATABASE_URL
+Remove-Item Env:TEST_DATABASE_URL
+```
+
+Jangan arahkan `TEST_DATABASE_URL` ke database development atau production.
 
 ## Catatan
 
@@ -243,4 +278,5 @@ src/
 - JWT memakai HS256 dengan issuer, audience, dan tujuan token yang diverifikasi. Jika secret tidak valid atau sama, server gagal saat startup.
 - Refresh token diputar saat digunakan; reuse token yang sudah dicabut mencabut seluruh token dalam sesi tersebut. Setelah pembaruan format JWT, pengguna perlu login ulang.
 - Endpoint refresh dan logout menerima refresh token di body, bukan access-token bearer.
-
+- Error internal tidak mengirim detail stack trace ke klien.
+- Jangan gunakan akun testing atau password lokal di lingkungan publik.
