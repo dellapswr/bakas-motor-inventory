@@ -2,9 +2,9 @@
 
 Backend REST API untuk aplikasi manajemen inventaris Bengkel Bakas Motor. Proyek menggunakan Node.js, Express, PostgreSQL, JWT, dan dapat meneruskan permintaan AI ke layanan FastAPI jika layanan tersebut tersedia.
 
-Kontrak lengkap endpoint, request/response, otorisasi, dan error tersedia di [kontrak-api-bakas-motor.md](./kontrak-api-bakas-motor.md).
-Struktur tabel, kolom, batasan, dan relasi PostgreSQL dijelaskan di [struktur-data-bakas-motor.md](./struktur-data-bakas-motor.md).
-Ringkasan tes otomatis, migrasi, dan seeder tersedia di [hasil-pengujian-bakas-motor.md](./hasil-pengujian-bakas-motor.md).
+Kontrak lengkap endpoint, request/response, otorisasi, error, dan integrasi AI tersedia di [kontrak-api-bakas-motor.md](./kontrak-api-bakas-motor.md).
+Struktur tabel, kolom, batasan, relasi PostgreSQL, serta pemetaan dataset sintetis dijelaskan di [struktur-data-bakas-motor.md](./struktur-data-bakas-motor.md).
+Ringkasan tes otomatis, Newman, migrasi, dan seeder tersedia di [hasil-pengujian-bakas-motor.md](./hasil-pengujian-bakas-motor.md) dan [reports/newman-report-2026-12-10.md](./reports/newman-report-2026-12-10.md).
 
 ## Fitur
 
@@ -46,7 +46,7 @@ Ringkasan tes otomatis, migrasi, dan seeder tersedia di [hasil-pengujian-bakas-m
    ACCESS_TOKEN_TTL=15m
    REFRESH_TOKEN_TTL=7d
    AI_SERVICE_URL=http://localhost:8000
-   AI_SERVICE_TIMEOUT_MS=40000
+   AI_SERVICE_TIMEOUT_MS=150000
    AI_INTERNAL_KEY=
    ```
 
@@ -60,7 +60,9 @@ Ringkasan tes otomatis, migrasi, dan seeder tersedia di [hasil-pengujian-bakas-m
    Jika `INTERNAL_API_KEY` di layanan AI diaktifkan, isi `AI_INTERNAL_KEY` di backend
    dengan nilai yang sama. Backend akan mengirimkannya melalui header `X-Internal-Key`
    pada setiap permintaan ke layanan AI. Gunakan nilai acak yang kuat dan simpan di
-   environment masing-masing layanan, jangan di source code.
+   environment masing-masing layanan, jangan di source code. Timeout default backend
+   di kode adalah 40000 ms; nilai lokal 150000 ms memberi waktu lebih panjang untuk
+   panggilan Gemini.
 
 4. Pasang dependency:
 
@@ -76,7 +78,15 @@ Ringkasan tes otomatis, migrasi, dan seeder tersedia di [hasil-pengujian-bakas-m
    npm run migrate up
    ```
 
-6. (Opsional) Buat atau perbarui akun owner lokal. Password wajib diberikan lewat environment dan tidak memiliki nilai bawaan.
+6. Untuk mengisi database lokal dengan Dataset V2 sintetis, jalankan dari folder `backend-service`:
+
+   ```powershell
+   npm run seed:synthetic
+   ```
+
+   Seeder membaca file dari `data/synthetic/` di folder backend. Folder ini berisi salinan dataset V2; sumber aslinya tetap berada di `ai-service/data/ds_dataset/` untuk notebook dan pelatihan. Jika sumber diperbarui, salin ulang file ke folder backend sebelum impor. Seeder memvalidasi label `SYNTHETIC_DUMMY` dan stok akhir, lalu mengimpor 104 barang serta 2.632 transaksi. Nilai stok mengikuti `current_stock` pada ringkasan. Data inventaris lain yang sudah ada tetap dipertahankan, dan impor dibatalkan bila nama barang dataset sudah ada agar tidak menggandakan data. Harga transaksi dihitung dari `cost_price` master karena CSV sumber tidak menyediakan harga per transaksi; atribut `rack_location`, `tx_source`, `order_date`, dan SKU sumber tidak menjadi kolom tersendiri pada skema backend.
+
+7. (Opsional) Buat atau perbarui akun owner lokal. Password wajib diberikan lewat environment dan tidak memiliki nilai bawaan.
 
    PowerShell:
 
@@ -93,22 +103,32 @@ Ringkasan tes otomatis, migrasi, dan seeder tersedia di [hasil-pengujian-bakas-m
 
    Akun menggunakan username `owner_bakas`.
 
-7. (Opsional) Buat akun staff untuk pengujian. Password tidak disimpan di source code:
+## Menjalankan AI Service Lokal
 
-   PowerShell:
+Jalankan AI service terlebih dahulu di terminal terpisah:
 
-   ```powershell
-   $env:TEST_USER_PASSWORD = "password-lokal-anda"
-   npm run seed:test-user
-   ```
+```powershell
+cd "D:\ASAH 2026\tes bakas motor\ai-service"
+& "$env:USERPROFILE\anaconda3\envs\bakas-ai\python.exe" -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
 
-   macOS atau Linux:
+Periksa status layanan:
 
-   ```bash
-   TEST_USER_PASSWORD="password-lokal-anda" npm run seed:test-user
-   ```
+```powershell
+Invoke-RestMethod -Uri "http://localhost:8000/health"
+```
 
-   Akun menggunakan username `test_staff` dan role `staff`. Endpoint pengelolaan user hanya dapat diakses owner. Gunakan akun testing hanya di lingkungan lokal.
+Respons lokal yang diharapkan memiliki `status: "ok"` dan `model_loaded: true`. Versi model aktif saat ini adalah `Poisson Regression (data latih sampai 2026-11-23)`.
+
+Nilai `.env` backend untuk koneksi lokal:
+
+```env
+AI_SERVICE_URL=http://localhost:8000
+AI_SERVICE_TIMEOUT_MS=150000
+AI_INTERNAL_KEY=kunci-yang-sama-dengan-INTERNAL_API_KEY-pada-ai-service
+```
+
+Layanan AI saat ini dikonfigurasi dengan timeout Gemini 120 detik; timeout backend harus lebih besar. Jika AI service tidak tersedia, respons rekomendasi memakai fallback lokal dan `fallback_used: true`, sedangkan endpoint chat mengembalikan 503/504/429 sesuai kegagalannya.
 
 ## Menjalankan server
 
@@ -216,9 +236,9 @@ URL layanan AI diatur melalui `AI_SERVICE_URL` (default `http://localhost:8000`)
 
 Payload rekomendasi berisi tanggal, data barang, kategori, stok, stok minimum, lead time, dan array `daily_outflow_history`. Array memuat jumlah keluar per hari, dari tanggal paling lama ke `as_of_date`, dengan nol untuk hari tanpa transaksi.
 
-Layanan FastAPI tidak termasuk di proyek backend ini. Jika layanan belum berjalan atau request rekomendasi gagal, backend membuat rekomendasi fallback dari rata-rata barang keluar selama 28 hari dan menandainya dengan `fallback_used: true`. Chat mengembalikan error 429, 503, atau 504 yang jelas saat layanan AI tidak tersedia.
+FastAPI adalah service terpisah dari package backend. Jika layanan belum berjalan atau request rekomendasi gagal, backend membuat rekomendasi fallback dari rata-rata barang keluar selama 28 hari dan menandainya dengan `fallback_used: true`. Chat mengembalikan error 429, 503, atau 504 yang jelas saat layanan AI tidak tersedia.
 
-Waktu tunggu request diatur melalui `AI_SERVICE_TIMEOUT_MS` (default 40000 ms).
+Waktu tunggu request diatur melalui `AI_SERVICE_TIMEOUT_MS` (default kode 40000 ms; konfigurasi lokal 150000 ms). Gemini lokal dibatasi 120 detik, jadi timeout backend lebih panjang.
 
 ## Postman
 
@@ -228,21 +248,23 @@ Impor file koleksi berikut di Postman:
 postman/Bakas-Motor-API.postman_collection.json
 ```
 
-Impor juga environment `postman/Bakas-Motor-Local.postman_environment.json`, pilih **Bakas Motor Local**, lalu isi `password` dengan password owner yang dibuat saat seeding. Jalankan seluruh request berurutan menggunakan **Collection Runner**.
+Impor juga environment `postman/Bakas-Motor-Local.postman_environment.json`, pilih **Bakas Motor Local**, lalu isi `password` dengan password owner yang dibuat saat seeding. Jalankan seluruh request berurutan menggunakan **Collection Runner** atau Newman.
 
-Collection menguji login, pembuatan/pembacaan staff, barang, transaksi, rekomendasi dan chat AI, refresh token, logout, serta penolakan penghapusan barang yang memiliki riwayat transaksi. Chat menerima status layanan AI yang didokumentasikan (200/429/503/504). Data uji barang, transaksi, dan staff tersimpan di database; tidak ada endpoint penghapusan pengguna. Base URL default adalah `http://localhost:3000`; ubah `baseUrl` di environment bila diperlukan.
+Collection menguji login, barang, transaksi, rekomendasi dan chat AI, refresh token, logout, serta penolakan penghapusan barang yang memiliki riwayat transaksi. Chat menerima status layanan AI yang didokumentasikan (200/429/503/504). Collection membuat barang dan transaksi uji dan tidak membersihkannya setelah run; jalankan hanya pada database lokal. Base URL default adalah `http://localhost:3000`; ubah `baseUrl` di environment bila diperlukan. Hasil Newman terakhir (13 request, 23 assertion, tanpa kegagalan) tercatat di `reports/newman-report-2026-12-10.md`.
 
 ## Struktur Proyek
 
 ```text
 migrations/       Migrasi skema PostgreSQL
+data/synthetic/   Salinan dataset sintetis V2 untuk seeder backend
 postman/          Koleksi Postman
+reports/          Laporan hasil Newman
 src/
   services/       Modul auth, users, items, transactions, dan AI
   middlewares/    Autentikasi, validasi, dan penanganan error
   security/       Pembuatan dan verifikasi JWT
   server/         Konfigurasi aplikasi Express
-  scripts/        Seeder akun owner dan staff testing
+  scripts/        Seeder akun owner
 test/             Tes otomatis Node.js
 ```
 
@@ -273,10 +295,10 @@ Jangan arahkan `TEST_DATABASE_URL` ke database development atau production.
 ## Catatan
 
 - Database harus dibuat sebelum menjalankan migrasi.
-- Layanan FastAPI merupakan dependency terpisah; tanpa layanan itu, rekomendasi menggunakan fallback.
+- Layanan FastAPI adalah service terpisah di workspace; tanpa layanan itu, rekomendasi menggunakan fallback.
 - Access token berlaku selama `ACCESS_TOKEN_TTL` (default `15m`); refresh token berlaku selama `REFRESH_TOKEN_TTL` (default `7d`).
 - JWT memakai HS256 dengan issuer, audience, dan tujuan token yang diverifikasi. Jika secret tidak valid atau sama, server gagal saat startup.
 - Refresh token diputar saat digunakan; reuse token yang sudah dicabut mencabut seluruh token dalam sesi tersebut. Setelah pembaruan format JWT, pengguna perlu login ulang.
 - Endpoint refresh dan logout menerima refresh token di body, bukan access-token bearer.
 - Error internal tidak mengirim detail stack trace ke klien.
-- Jangan gunakan akun testing atau password lokal di lingkungan publik.
+- Jangan gunakan kredensial lokal di lingkungan publik.

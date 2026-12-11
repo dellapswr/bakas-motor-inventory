@@ -6,10 +6,10 @@
   "type": "module",
   "scripts": {
     "start:prod": "node ./src/server.js",
-    "start:dev": "nodemon ./src/server.js",
+    "start:dev": "nodemon --ignore \"data/synthetic/**\" ./src/server.js",
     "migrate": "node -r dotenv/config ./node_modules/node-pg-migrate/bin/node-pg-migrate.js",
     "seed:owner": "node ./src/scripts/seed-owner.js",
-    "seed:test-user": "node ./src/scripts/seed-test-user.js",
+    "seed:synthetic": "node ./src/scripts/seed-synthetic.js",
     "test": "node --test"
   },
   "keywords": [],

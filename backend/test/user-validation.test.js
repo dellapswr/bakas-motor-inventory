@@ -4,8 +4,8 @@ import { userPayloadSchema } from '../src/services/users/validator/schema.js';
 
 test('user creation requires an explicit valid role', () => {
   const payload = {
-    name: 'Test User',
-    username: 'test_user',
+    name: 'Sample User',
+    username: 'sample_user',
     password: 'valid-test-password',
   };
 

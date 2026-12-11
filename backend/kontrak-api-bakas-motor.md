@@ -55,6 +55,24 @@ Authorization: Bearer <access_token>
 
 ## Endpoint
 
+Ringkasan endpoint:
+
+| Metode | Path | Autentikasi | Izin |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/auth/login` | Tidak | Publik |
+| `POST` | `/api/v1/auth/refresh` | Tidak | Publik; memerlukan refresh token |
+| `POST` | `/api/v1/auth/logout` | Tidak | Publik; memerlukan refresh token |
+| `POST` | `/api/v1/users` | Access token | `owner` |
+| `GET` | `/api/v1/users/:id` | Access token | `owner` |
+| `GET` | `/api/v1/items` | Access token | `owner` atau `staff` |
+| `POST` | `/api/v1/items` | Access token | `owner` atau `staff` |
+| `PUT` | `/api/v1/items/:id` | Access token | `owner` atau `staff` |
+| `DELETE` | `/api/v1/items/:id` | Access token | `owner` atau `staff` |
+| `POST` | `/api/v1/transactions` | Access token | `owner` atau `staff` |
+| `GET` | `/api/v1/transactions` | Access token | `owner` atau `staff` |
+| `POST` | `/api/v1/ai/recommendations` | Access token | `owner` atau `staff` |
+| `POST` | `/api/v1/ai/chat` | Access token | `owner` atau `staff` |
+
 ### Login
 
 `POST /api/v1/auth/login`
@@ -64,7 +82,7 @@ Request:
 ```json
 {
   "username": "owner_bakas",
-  "password": "password-yang-dibuat-saat-seeding"
+  "password": "OWNER_PASSWORD-yang-di-set-dalam-.env"
 }
 ```
 
@@ -104,6 +122,8 @@ Request:
 ```
 
 Field `refresh_token` wajib berupa string JWT. Refresh token yang valid akan dicabut dan diganti dengan token baru; token lama tidak dapat digunakan kembali.
+
+Panjang maksimum refresh token pada body adalah 2048 karakter.
 
 Respons `200`:
 
@@ -309,7 +329,29 @@ Respons `201`:
 
 Request menerima satu atau lebih field yang sama dengan pembuatan barang; semua field opsional, tetapi body tidak boleh kosong. Jika `category_name` diberikan, kategori akan dibuat bila belum ada. `stock` dapat diperbarui langsung melalui endpoint ini.
 
-Respons `200` mengembalikan data barang yang diperbarui. Barang tidak ditemukan menghasilkan `404`.
+Respons `200`:
+
+```json
+{
+  "status": "success",
+  "message": "Barang berhasil diperbarui",
+  "data": {
+    "id": 1,
+    "name": "Oli Mesin Premium",
+    "category_id": 1,
+    "category_name": "Oli",
+    "unit": "Botol",
+    "stock": 15,
+    "min_stock": 5,
+    "cost_price": 41000,
+    "selling_price": 52000,
+    "created_at": "2026-12-02T05:00:00.000Z",
+    "updated_at": "2026-12-02T06:00:00.000Z"
+  }
+}
+```
+
+Barang tidak ditemukan menghasilkan `404`. Field yang tidak dikenali dihapus; setidaknya satu field yang dikenali dan valid tetap diperlukan agar body tidak kosong.
 
 ### Menghapus barang
 
@@ -429,7 +471,11 @@ Backend menyusun riwayat barang keluar harian selama 28 hari untuk setiap barang
 
 `POST /api/v1/ai/restock-recommendation`
 
-Jika FastAPI tidak tersedia atau responsnya tidak valid, backend menghitung fallback memakai rata-rata mingguan 28 hari, menyetel `fallback_used: true`, dan mengisi `explanation: null`.
+Payload internal berisi `as_of_date` dan daftar batch barang maksimal 200 item. Setiap item memuat `item_id`, `name`, `category`, `current_stock`, `min_stock`, `lead_time_days`, serta `daily_outflow_history` berisi riwayat harian (backend menyusun jendela 28 hari). Express menormalkan kategori master yang dikenal ke label model seperti `Oli`, `Ban`, `Aki`, dan `Kampas Rem`; kategori lainnya menjadi `Lainnya`, sedangkan kategori asli tetap dikembalikan pada hasil Express. Harga dan stok pada rekomendasi diambil dari master barang backend. `lead_time_days` saat ini dikirim sebagai 1 karena skema backend belum menyimpan lead time per barang.
+
+Request menggunakan `AI_SERVICE_TIMEOUT_MS` (default kode 40000 ms; konfigurasi lokal 150000 ms). Konfigurasi lokal AI memberi Gemini batas 120 detik, jadi timeout backend lebih panjang agar respons AI dapat diterima.
+
+Jika FastAPI tidak tersedia, timeout, atau responsnya tidak valid atau tidak lengkap, backend menghitung fallback memakai rata-rata mingguan 28 hari, menyetel `fallback_used: true`, menyetel `model_version: "local-average-28d"`, dan mengisi `explanation: null`. Layanan yang berhasil juga dapat mengembalikan `fallback_used: true`; nilai tersebut dikembalikan apa adanya oleh backend.
 
 Respons `200`:
 
@@ -440,7 +486,7 @@ Respons `200`:
   "data": {
     "log_id": 88,
     "as_of_date": "2026-12-02",
-    "model_version": "Gradient Boosting",
+    "model_version": "Poisson Regression (data latih sampai 2026-11-23)",
     "fallback_used": false,
     "summary": {
       "total_items_analyzed": 1,
@@ -467,6 +513,8 @@ Respons `200`:
 ```
 
 Jika belum ada barang, endpoint menghasilkan `400`. Rekomendasi dan `fallback_used` dicatat ke database.
+
+Dataset V2 sintetis tersedia di `data/synthetic/` dan dapat dimuat dengan `npm run seed:synthetic`. SKU seperti `SPR-0001` hanya dipakai untuk mencocokkan file master, transaksi, dan ringkasan saat impor; skema backend menggunakan ID integer dan tidak menyimpan SKU atau label `SYNTHETIC_DUMMY`. Karena itu, sampel rekomendasi di atas hanya ilustrasi kontrak, bukan hasil yang dijamin untuk setiap seed lokal.
 
 ### Chat AI
 
@@ -502,7 +550,7 @@ Jika layanan AI mengembalikan error kuota, backend meneruskan status `429`. Jika
 
 | HTTP | Kondisi |
 | --- | --- |
-| `400` | Validasi gagal, ID barang tidak valid, username duplikat, stok tidak cukup, atau belum ada barang untuk rekomendasi |
+| `400` | JSON tidak valid, validasi gagal, ID barang tidak valid, username duplikat, stok tidak cukup, atau belum ada barang untuk rekomendasi |
 | `401` | Token tidak ada/tidak valid, refresh token kedaluwarsa/terpakai, atau kredensial login salah |
 | `403` | Pengguna bukan owner saat mengakses endpoint pengguna |
 | `404` | Endpoint, pengguna, atau barang tidak ditemukan |
@@ -522,3 +570,4 @@ Error `404` untuk endpoint yang tidak terdaftar menggunakan format response stan
 - Endpoint pembuatan pengguna mewajibkan field `role` (`owner` atau `staff`); kolom database `role` juga `NOT NULL` dan tidak memiliki nilai default.
 - Refresh token disimpan sebagai SHA-256 hash pada tabel `refresh_tokens`; jalankan migrasi sebelum memakai login, refresh, atau logout.
 - Refresh token lama dicabut saat rotasi. Penggunaan ulang token yang dicabut membatalkan seluruh sesi terkait. Logout tidak mencabut access token yang sudah diterbitkan.
+- Dataset yang tersedia berlabel `SYNTHETIC_DUMMY`; data ini simulasi dan bukan transaksi operasional Bakas Motor. Kolom sumber seperti `rack_location`, `tx_source`, dan `order_date` tidak tersimpan pada skema backend.

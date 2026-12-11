@@ -29,6 +29,7 @@ erDiagram
     timestamptz expires_at
     timestamptz created_at
     timestamptz revoked_at
+    text family_id
   }
   categories {
     integer id PK
@@ -188,6 +189,21 @@ Komunikasi backend dengan layanan AI dapat memakai kunci internal melalui header
 `INTERNAL_API_KEY` di environment layanan AI. Kunci ini hanya digunakan untuk
 autentikasi antar layanan dan tidak disimpan di PostgreSQL, sehingga tidak menambah
 tabel atau kolom pada skema aplikasi.
+
+## Pemetaan Dataset Synthetic V2
+
+Dataset yang dapat diimpor dari `data/synthetic/` adalah simulasi dengan label sumber `SYNTHETIC_DUMMY`, bukan data operasional. Jalankan `npm run seed:synthetic` setelah migrasi untuk memuat master, histori transaksi, dan stok akhir. Seeder mencocokkan file sumber dengan SKU teks, lalu memakai ID `SERIAL` backend untuk relasi `items`–`transactions`.
+
+| Kolom sumber | Penyimpanan atau pemetaan backend |
+| --- | --- |
+| `item_id` (SKU), `item_name`, `category`, `unit` | SKU hanya dipakai untuk mencocokkan file selama impor; nama, kategori, dan unit disimpan. SKU tidak menjadi kolom pada tabel `items` |
+| `current_stock` pada ringkasan | Menjadi `items.stock` saat impor |
+| `min_stock_threshold`, `cost_price`, `selling_price` | Menjadi `items.min_stock`, `items.cost_price`, dan `items.selling_price` |
+| `tx_date`, `tx_type`, `quantity` | Menjadi `transactions.transaction_date`, `type`, dan `quantity` |
+| `transaction_id`, `tx_source`, `order_date`, `lead_time_days`, `data_source_type`, `rack_location` | Tidak disimpan pada skema backend saat ini |
+| `transactions.total_cost` | Dihitung oleh seeder dari `quantity × cost_price` master karena CSV sumber tidak menyediakan harga transaksi |
+
+Setelah impor, stok awal item adalah snapshot `current_stock` periode dataset yang berakhir 23 November 2026. Riwayat transaksi impor mencakup 25 September–23 November 2026. Dataset tidak diperbarui otomatis dan tidak menyatakan stok terkini setelah tanggal snapshot. Kolom harian AI dihitung dari transaksi `OUT`; Express saat ini memakai lead time satu hari.
 
 ## Metadata migrasi
 

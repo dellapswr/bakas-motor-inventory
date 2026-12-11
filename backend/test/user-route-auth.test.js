@@ -46,7 +46,7 @@ test('user routes reject anonymous and staff requests before handlers run', asyn
       },
       body: JSON.stringify({
         name: 'Blocked User',
-        username: 'blocked_test_user',
+        username: 'blocked_user',
         password: 'valid-test-password',
         role: 'staff',
       }),
