@@ -21,9 +21,14 @@ async function requestAi(path, payload) {
 
   let upstream;
   try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (process.env.AI_INTERNAL_KEY) {
+      headers['X-Internal-Key'] = process.env.AI_INTERNAL_KEY;
+    }
+
     upstream = await fetch(new URL(path, AI_BASE_URL()), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(timeoutMs),
     });
