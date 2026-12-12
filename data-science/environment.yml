@@ -13,6 +13,9 @@ dependencies:
   # PostgreSQL client library
   - libpq=18.7
 
+  # TLS certificate verification
+  - certifi=2026.11.20
+
   # Python packages installed through pip
   - pip
   - pip:

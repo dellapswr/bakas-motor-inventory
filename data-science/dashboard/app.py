@@ -1,11 +1,50 @@
+from decimal import Decimal, ROUND_HALF_UP
 from math import isfinite
+from pathlib import Path
+import sys
 
+import pandas as pd
 import streamlit as st
-from data_loader import load_dataset_cached
+
+# Gunakan package dashboard yang sama seperti script validasi.
+BASE_DIR = Path(__file__).resolve().parents[1]
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+from dashboard.data_loader import load_dashboard_data_cached
+
 
 # Fungsi format mata uang Rupiah
 def format_rupiah(value):
-    return f"Rp{int(value):,}".replace(",", ".")
+    amount = Decimal(str(value)).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+
+    formatted = f"{amount:,.2f}".translate(
+        str.maketrans(",.", ".,")
+    )
+
+    return f"Rp{formatted.removesuffix(',00')}"
+
+
+# Fungsi penjumlahan nilai finansial
+def sum_money(values):
+    return sum(
+        (Decimal(str(value)) for value in values),
+        Decimal("0.00"),
+    )
+
+# Fungsi perhitungan nilai persediaan
+def calculate_stock_value(quantities, prices):
+    return sum(
+        (
+            int(quantity) * Decimal(str(price))
+            for quantity, price in zip(
+                quantities, prices, strict=True
+            )
+        ),
+        Decimal("0.00"),
+    )
 
 # Konfigurasi halaman dashboard
 st.set_page_config(
@@ -144,7 +183,7 @@ st.html("""
     </p>
 
     <div class="bm-data-label">
-        Mode demonstrasi &middot; Data sintetis
+        Mode demonstrasi &middot; Data sintetis &middot; PostgreSQL
     </div>
 </div>
 """)
@@ -154,10 +193,45 @@ st.caption(
     "persediaan Bengkel Bakas Motor."
 )
 
-# Memuat dataset persediaan dan rekomendasi restock
-inventory_df = load_dataset_cached("inventory_analytics")
+# Memuat kedua DataFrame dari satu snapshot PostgreSQL.
+# Cache diperbarui saat rerun setelah TTL atau melalui tombol berikut.
+if st.button(
+    "Perbarui Data",
+    key="bm_refresh_data",
+    help="Ambil ulang data PostgreSQL tanpa menunggu cache 5 menit."
+):
+    load_dashboard_data_cached.clear()
 
-restock_df = load_dataset_cached("restock_recommendations")
+try:
+    with st.spinner("Memuat data persediaan dari PostgreSQL..."):
+        dashboard_data = load_dashboard_data_cached()
+except Exception:
+    # Jangan tampilkan exception koneksi yang dapat memuat kredensial.
+    st.error(
+        "Data PostgreSQL belum dapat dimuat. "
+        "Periksa konfigurasi dan koneksi, lalu klik Perbarui Data."
+    )
+    st.caption("Dashboard dihentikan agar tidak menampilkan data yang keliru.")
+    st.stop()
+
+inventory_df = dashboard_data["inventory_analytics"]
+restock_df = dashboard_data["restock_recommendations"]
+metadata = dashboard_data["metadata"]
+
+if metadata["history_days"] > 0:
+    st.caption(
+        f"Histori transaksi: {metadata['history_start']:%d/%m/%Y} – "
+        f"{metadata['history_end']:%d/%m/%Y} "
+        f"({metadata['history_days']} hari kalender)."
+    )
+else:
+    st.caption("Histori transaksi belum tersedia; estimasi berbasis histori terbatas.")
+
+st.caption(
+    f"Sumber: PostgreSQL | Terakhir berhasil dimuat: "
+    f"{metadata['loaded_at']:%d/%m/%Y %H:%M:%S} WITA. "
+    "Cache 5 menit (diperbarui saat interaksi/rerun atau secara manual)."
+)
 
 
 # ==================================================
@@ -328,8 +402,8 @@ total_purchase_qty = int(
     purchase_df["recommended_order_qty"].sum()
 )
 
-total_purchase_cost = int(
-    purchase_df["estimated_restock_cost"].sum()
+total_purchase_cost = sum_money(
+    purchase_df["estimated_restock_cost"]
 )
 
 # Menghitung jumlah barang berdasarkan urgensi
@@ -345,9 +419,9 @@ high_priority_count = int(
     .sum()
 )
 
-weekly_monitor_count = int(
+minimum_stock_count = int(
     purchase_df["urgency_level"]
-    .eq("Pantau - Jadwal Mingguan")
+    .eq("Perlu Restock - Batas Minimum")
     .sum()
 )
 
@@ -444,7 +518,7 @@ st.html("""
         color: #C2410C;
     }
 
-    .bm-status-weekly {
+    .bm-status-minimum {
         color: #A16207;
     }
 
@@ -660,16 +734,16 @@ with purchase_col:
 
                 </div>
 
-                <div class="bm-status-row bm-status-weekly">
+                <div class="bm-status-row bm-status-minimum">
 
                     <span class="bm-status-label">
                         <span class="bm-status-dot"
                               aria-hidden="true"></span>
-                        Pantau Mingguan
+                        Batas Minimum
                     </span>
 
                     <span class="bm-status-value">
-                        {weekly_monitor_count} barang
+                        {minimum_stock_count} barang
                     </span>
 
                 </div>
@@ -678,8 +752,8 @@ with purchase_col:
         """)
 
         st.caption(
-            "Prioritas pembelian berasal dari "
-            "hasil analisis berbasis aturan persediaan."
+            "Periksa Segera: stok nol; Prioritas Tinggi: stok di bawah minimum; "
+            "Batas Minimum: stok tepat pada minimum (selain stok nol)."
         )
 
 # ==================================================
@@ -696,29 +770,15 @@ st.caption(
     "tingkat prioritas pembelian."
 )
 
-# Mapping tingkat urgensi untuk pengurutan
-urgency_order = {
-    "Kritis - Perlu Evaluasi Segera": 1,
-    "Prioritas Tinggi - Perlu Restock": 2,
-    "Pantau - Jadwal Mingguan": 3
-}
-
 # Mapping istilah agar mudah dipahami pengguna
 urgency_labels = {
     "Kritis - Perlu Evaluasi Segera": "Periksa Segera",
     "Prioritas Tinggi - Perlu Restock": "Prioritas Tinggi",
-    "Pantau - Jadwal Mingguan": "Pantau Mingguan"
+    "Perlu Restock - Batas Minimum": "Batas Minimum"
 }
 
 # Membuat salinan data untuk kebutuhan tampilan
 priority_df = purchase_df.copy()
-
-# Menambahkan urutan prioritas
-priority_df["urgency_order"] = (
-    priority_df["urgency_level"]
-    .map(urgency_order)
-    .fillna(99)
-)
 
 # Menambahkan label prioritas untuk dashboard
 priority_df["purchase_priority"] = (
@@ -727,21 +787,8 @@ priority_df["purchase_priority"] = (
     .fillna("Belum Diklasifikasikan")
 )
 
-# Mengurutkan barang berdasarkan prioritas
-priority_df = priority_df.sort_values(
-    by=[
-        "urgency_order",
-        "priority_score",
-        "estimated_days_left",
-        "item_id"
-    ],
-    ascending=[
-        True,
-        False,
-        True,
-        True
-    ]
-).reset_index(drop=True)
+# Urutan prioritas mengikuti hasil analytics transformer.
+priority_df = priority_df.reset_index(drop=True)
 
 # Memeriksa ketersediaan data pembelian
 if priority_df.empty:
@@ -762,10 +809,13 @@ else:
     priority_columns = [
         "item_id",
         "item_name",
-        "rack_location",
+        "category",
         "purchase_priority",
         "current_stock",
         "min_stock_threshold",
+        "stock_gap",
+        "estimated_demand_7d",
+        "target_stock",
         "estimated_days_left",
         "recommended_order_qty",
         "unit",
@@ -779,14 +829,14 @@ else:
         height=430,
         column_config={
             "item_id": st.column_config.TextColumn(
-                "Kode Barang"
+                "ID Barang"
             ),
             "item_name": st.column_config.TextColumn(
                 "Nama Barang",
                 width="large"
             ),
-            "rack_location": st.column_config.TextColumn(
-                "Lokasi Rak"
+            "category": st.column_config.TextColumn(
+                "Kategori"
             ),
             "purchase_priority": st.column_config.TextColumn(
                 "Prioritas Pembelian"
@@ -797,6 +847,18 @@ else:
             ),
             "min_stock_threshold": st.column_config.NumberColumn(
                 "Batas Minimum",
+                format="%d"
+            ),
+            "stock_gap": st.column_config.NumberColumn(
+                "Kekurangan ke Minimum",
+                format="%d"
+            ),
+            "estimated_demand_7d": st.column_config.NumberColumn(
+                "Estimasi Kebutuhan 7 Hari",
+                format="%d"
+            ),
+            "target_stock": st.column_config.NumberColumn(
+                "Target Stok",
                 format="%d"
             ),
             "estimated_days_left": st.column_config.NumberColumn(
@@ -819,7 +881,8 @@ else:
 
     st.caption(
         "Urutan awal tabel mengikuti tingkat urgensi, "
-        "skor prioritas, dan estimasi stok bertahan."
+        "estimasi stok bertahan (terpendek dahulu), "
+        "dan kekurangan stok ke batas minimum (terbesar dahulu)."
     )
 
     # ==============================================
@@ -870,7 +933,7 @@ else:
             color: #C2410C;
         }
 
-        .bm-detail-weekly {
+        .bm-detail-minimum {
             background-color: #FEF3C7;
             color: #A16207;
         }
@@ -910,6 +973,10 @@ else:
             for row in priority_df.itertuples(index=False)
         }
 
+        # Pilihan sebelumnya mungkin tidak lagi perlu restock setelah refresh.
+        if st.session_state.get("bm_selected_purchase_item") not in item_options:
+            st.session_state.pop("bm_selected_purchase_item", None)
+
         selected_item = st.selectbox(
             "Pilih barang untuk melihat detail rekomendasi",
             options=list(item_options.keys()),
@@ -937,8 +1004,13 @@ else:
             selected_row["min_stock_threshold"]
         )
 
-        selected_capacity = float(
-            selected_row["normal_stock_capacity"]
+        selected_target = int(selected_row["target_stock"])
+        selected_gap = int(selected_row["stock_gap"])
+        selected_demand = selected_row["estimated_demand_7d"]
+        demand_text = (
+            "Tidak tersedia (belum ada histori)"
+            if pd.isna(selected_demand)
+            else f"{int(selected_demand)} {selected_row['unit']}"
         )
 
         selected_order_qty = int(
@@ -953,44 +1025,37 @@ else:
             "estimated_restock_cost"
         ]
 
-        selected_days_left = float(
-            selected_row["estimated_days_left"]
+        raw_days_left = selected_row["estimated_days_left"]
+        selected_days_left = (
+            float(raw_days_left) if pd.notna(raw_days_left) else float("nan")
         )
 
-        # Menghitung persentase stok terhadap
-        # kapasitas normal persediaan
-        capacity_valid = (
-            isfinite(selected_capacity)
-            and selected_capacity > 0
-        )
+        # Menghitung persentase stok terhadap target berbasis aturan.
+        target_valid = selected_target > 0
 
-        if capacity_valid:
+        if target_valid:
 
-            stock_capacity_percentage = (
-                selected_stock / selected_capacity * 100
+            stock_target_percentage = (
+                selected_stock / selected_target * 100
             )
 
             # Membatasi lebar progress bar antara 0-100%
             stock_progress_width = min(
-                max(stock_capacity_percentage, 0),
+                max(stock_target_percentage, 0),
                 100
             )
 
-            stock_capacity_text = (
-                f"{stock_capacity_percentage:.1f}%"
+            stock_target_text = (
+                f"{stock_target_percentage:.1f}%"
                 .replace(".", ",")
             )
 
         else:
 
             stock_progress_width = 0
-            stock_capacity_text = "Tidak tersedia"
+            stock_target_text = "Tidak tersedia"
 
-        # Format kapasitas normal
-        capacity_text = (
-            f"{int(selected_capacity):,}".replace(",", ".")
-            if capacity_valid else "Tidak tersedia"
-        )
+        target_text = f"{selected_target:,}".replace(",", ".")
 
         # Format estimasi stok bertahan
         if (
@@ -1021,9 +1086,9 @@ else:
                 "bm-detail-high",
                 "Prioritas Tinggi"
             ),
-            "Pantau Mingguan": (
-                "bm-detail-weekly",
-                "Pantau Mingguan"
+            "Batas Minimum": (
+                "bm-detail-minimum",
+                "Batas Minimum"
             )
         }
 
@@ -1054,9 +1119,9 @@ else:
         )
 
         st.caption(
-            f"Kode: {selected_row['item_id']} | "
+            f"ID: {selected_row['item_id']} | "
             f"Kategori: {selected_row['category']} | "
-            f"Lokasi: {selected_row['rack_location']}"
+            f"Satuan: {selected_unit}"
         )
 
         st.divider()
@@ -1094,8 +1159,8 @@ else:
                     f"{selected_unit}]"
                 )
 
-                # Visualisasi persentase kapasitas stok
-                if capacity_valid:
+                # Visualisasi persentase terhadap target stok
+                if target_valid:
 
                     st.html(f"""
                         <div class="bm-detail-progress"
@@ -1110,15 +1175,15 @@ else:
                     """)
 
                     st.caption(
-                        f"{stock_capacity_text} "
-                        "dari kapasitas normal"
+                        f"{stock_target_text} "
+                        "dari target stok berbasis aturan"
                     )
 
                 else:
 
                     st.caption(
-                        "Persentase kapasitas stok "
-                        "tidak tersedia."
+                        "Persentase terhadap target tidak tersedia "
+                        "karena target stok bernilai nol."
                     )
 
                 st.divider()
@@ -1130,10 +1195,21 @@ else:
                 )
 
                 st.write(
-                    f"Kapasitas normal: "
-                    f"**{capacity_text} {selected_unit}**"
-                    if capacity_valid
-                    else "Kapasitas normal: **Tidak tersedia**"
+                    f"Kekurangan ke batas minimum: "
+                    f"**{selected_gap} {selected_unit}**"
+                )
+
+                st.write(
+                    f"Estimasi kebutuhan 7 hari: **{demand_text}**"
+                )
+
+                st.write(
+                    f"Target stok: **{target_text} {selected_unit}**"
+                )
+
+                st.caption(
+                    "Target = batas minimum + estimasi kebutuhan 7 hari. "
+                    "Jika histori kosong, target hanya memakai batas minimum."
                 )
 
                 st.write(
@@ -1165,8 +1241,8 @@ else:
                 )
 
                 st.caption(
-                    "Jumlah pembelian berdasarkan "
-                    "aturan persediaan."
+                    "Untuk stok yang mencapai atau di bawah minimum: "
+                    "jumlah beli = selisih target dan stok saat ini (minimal 0)."
                 )
 
                 st.divider()
@@ -1193,13 +1269,24 @@ else:
             "**Alasan Rekomendasi Pembelian**"
         )
 
-        st.info(
-            str(selected_row["recommendation_note"])
-        )
+        note = selected_row.get("recommendation_note")
+        if pd.notna(note) and str(note).strip():
+            st.info(str(note))
+        else:
+            st.info(
+                "Barang mencapai atau berada di bawah batas minimum. "
+                "Evaluasi pembelian berdasarkan target stok dan histori yang tersedia."
+            )
+
+        if selected_order_qty == 0:
+            st.caption(
+                "Barang tetap memerlukan evaluasi meskipun jumlah beli hasil aturan nol."
+            )
 
         st.caption(
             "Rekomendasi menggunakan aturan persediaan "
-            "dan histori pergerakan barang, bukan hasil "
+            "dan rata-rata pengeluaran harian selama histori yang tersedia. "
+            "Estimasi kebutuhan 7 hari dibulatkan ke atas; bukan hasil "
             "prediksi Machine Learning."
         )
 
@@ -1215,20 +1302,17 @@ st.caption(
     "dan kebutuhan biaya pembelian barang."
 )
 
+
 # Menghitung total nilai modal persediaan
-inventory_cost_value = int(
-    (
-        inventory_df["current_stock"]
-        * inventory_df["cost_price"]
-    ).sum()
+inventory_cost_value = calculate_stock_value(
+    inventory_df["current_stock"],
+    inventory_df["cost_price"],
 )
 
 # Menghitung total potensi nilai jual persediaan
-inventory_retail_value = int(
-    (
-        inventory_df["current_stock"]
-        * inventory_df["selling_price"]
-    ).sum()
+inventory_retail_value = calculate_stock_value(
+    inventory_df["current_stock"],
+    inventory_df["selling_price"],
 )
 
 # Menghitung potensi laba kotor persediaan
@@ -1237,8 +1321,8 @@ potential_gross_profit = (
 )
 
 # Menghitung estimasi biaya restock
-estimated_restock_cost = int(
-    restock_df["estimated_restock_cost"].sum()
+estimated_restock_cost = sum_money(
+    restock_df["estimated_restock_cost"]
 )
 
 # ==================================================
@@ -1402,7 +1486,7 @@ st.subheader("Eksplorasi Data Persediaan")
 
 st.caption(
     "Cari dan pantau kondisi persediaan sparepart "
-    "berdasarkan kategori, lokasi rak, kondisi stok, "
+    "berdasarkan kategori, satuan, kondisi stok, "
     "dan pergerakan barang."
 )
 
@@ -1452,10 +1536,10 @@ inventory_explorer_df["movement_category"] = (
     .replace(inventory_movement_labels)
 )
 
-# Mengurutkan data berdasarkan kode barang
+# Mengurutkan data berdasarkan ID barang
 inventory_explorer_df = (
     inventory_explorer_df
-    .sort_values("item_id")
+    .sort_values("item_id", key=pd.to_numeric)
     .reset_index(drop=True)
 )
 
@@ -1470,8 +1554,8 @@ category_options = sorted(
     .tolist()
 )
 
-rack_options = sorted(
-    inventory_explorer_df["rack_location"]
+unit_options = sorted(
+    inventory_explorer_df["unit"]
     .dropna()
     .unique()
     .tolist()
@@ -1491,6 +1575,19 @@ movement_options = sorted(
     .tolist()
 )
 
+# Hapus pilihan yang tidak lagi tersedia setelah data diperbarui.
+for filter_key, options in (
+    ("bm_inventory_category", category_options),
+    ("bm_inventory_unit", unit_options),
+    ("bm_inventory_status", stock_status_options),
+    ("bm_inventory_movement", movement_options),
+):
+    if filter_key in st.session_state:
+        previous = st.session_state[filter_key]
+        valid = [value for value in previous if value in options]
+        if previous != valid:
+            st.session_state[filter_key] = valid
+
 # ==================================================
 # FUNGSI RESET FILTER
 # ==================================================
@@ -1501,7 +1598,7 @@ def reset_inventory_filters():
 
     st.session_state["bm_inventory_category"] = []
 
-    st.session_state["bm_inventory_rack"] = []
+    st.session_state["bm_inventory_unit"] = []
 
     st.session_state["bm_inventory_status"] = []
 
@@ -1541,7 +1638,7 @@ with st.container(
         search_query = st.text_input(
             "Cari barang",
             placeholder=(
-                "Masukkan kode atau nama barang..."
+                "Masukkan ID atau nama barang..."
             ),
             key="bm_inventory_search"
         )
@@ -1559,7 +1656,7 @@ with st.container(
         )
 
     # ==============================================
-    # FILTER KATEGORI DAN LOKASI RAK
+    # FILTER KATEGORI DAN SATUAN
     # ==============================================
 
     filter_col1, filter_col2 = st.columns(2)
@@ -1575,11 +1672,11 @@ with st.container(
 
     with filter_col2:
 
-        selected_racks = st.multiselect(
-            "Lokasi Rak",
-            options=rack_options,
-            placeholder="Semua lokasi rak",
-            key="bm_inventory_rack"
+        selected_units = st.multiselect(
+            "Satuan Barang",
+            options=unit_options,
+            placeholder="Semua satuan",
+            key="bm_inventory_unit"
         )
 
     # ==============================================
@@ -1617,7 +1714,7 @@ with st.container(
     # Menghapus spasi tambahan pada pencarian
     search_query = search_query.strip()
 
-    # Pencarian berdasarkan kode atau nama barang
+    # Pencarian berdasarkan ID atau nama barang
     if search_query:
 
         search_mask = (
@@ -1654,13 +1751,13 @@ with st.container(
             ]
         )
 
-    # Filter lokasi rak
-    if selected_racks:
+    # Filter satuan barang
+    if selected_units:
 
         filtered_inventory_df = (
             filtered_inventory_df[
-                filtered_inventory_df["rack_location"]
-                .isin(selected_racks)
+                filtered_inventory_df["unit"]
+                .isin(selected_units)
             ]
         )
 
@@ -1713,7 +1810,7 @@ with st.container(
     has_active_filters = bool(
         search_query
         or selected_categories
-        or selected_racks
+        or selected_units
         or selected_statuses
         or selected_movements
     )
@@ -1740,7 +1837,6 @@ with st.container(
         "item_id",
         "item_name",
         "category",
-        "rack_location",
         "current_stock",
         "min_stock_threshold",
         "unit",
@@ -1795,7 +1891,7 @@ with st.container(
 
                 "item_id":
                     st.column_config.TextColumn(
-                        "Kode Barang"
+                        "ID Barang"
                     ),
 
                 "item_name":
@@ -1807,11 +1903,6 @@ with st.container(
                 "category":
                     st.column_config.TextColumn(
                         "Kategori"
-                    ),
-
-                "rack_location":
-                    st.column_config.TextColumn(
-                        "Lokasi Rak"
                     ),
 
                 "current_stock":
@@ -1850,8 +1941,9 @@ with st.container(
     st.caption(
         "Pergerakan Cepat (Fast-Moving) dan "
         "Pergerakan Lambat (Slow-Moving) merupakan "
-        "hasil klasifikasi berdasarkan histori "
-        "pergerakan barang."
+        "hasil klasifikasi berdasarkan total pengeluaran selama histori. "
+        "Pergerakan Cepat: total OUT positif dan mencapai atau melebihi median; "
+        "Pergerakan Lambat: selain itu."
     )
 
     st.caption(

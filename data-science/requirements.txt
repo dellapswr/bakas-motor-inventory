@@ -7,3 +7,6 @@ plotly==7.1.0
 # Requires libpq to be installed separately.
 psycopg==3.3.10
 python-dotenv==1.2.4
+
+# TLS certificate verification
+certifi==2026.11.20

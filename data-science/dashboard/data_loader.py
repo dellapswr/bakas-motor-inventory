@@ -84,3 +84,52 @@ def load_dataset_cached(dataset_name: str) -> pd.DataFrame:
     """Memuat dataset menggunakan caching Streamlit."""
 
     return load_dataset(dataset_name)
+
+
+# ==================================================
+# SUMBER DATA DASHBOARD POSTGRESQL
+# ==================================================
+
+@st.cache_data(ttl=300, show_spinner=False)
+def load_dashboard_data_cached() -> dict:
+    """Memuat dan mengolah satu snapshot PostgreSQL untuk seluruh dashboard.
+
+    Fungsi CSV di atas tetap tersedia untuk pengujian baseline, tetapi
+    tidak digunakan sebagai fallback ketika koneksi database gagal.
+    """
+    from datetime import datetime, timedelta, timezone
+
+    # Mendukung streamlit run dashboard/app.py dan import sebagai package.
+    if __package__:
+        from .database_loader import load_database_snapshot
+        from .analytics_transformer import build_analytics
+    else:
+        from database_loader import load_database_snapshot
+        from analytics_transformer import build_analytics
+
+    snapshot = load_database_snapshot()
+    result = build_analytics(snapshot)
+
+    dates = pd.to_datetime(
+        snapshot["transactions"]["transaction_date"], errors="raise"
+    ).dt.normalize()
+
+    if dates.empty:
+        history_start = None
+        history_end = None
+        history_days = 0
+    else:
+        history_start = dates.min()
+        history_end = dates.max()
+        history_days = (history_end - history_start).days + 1
+
+    return {
+        "inventory_analytics": result["inventory_analytics"],
+        "restock_recommendations": result["restock_recommendations"],
+        "metadata": {
+            "history_start": history_start,
+            "history_end": history_end,
+            "history_days": history_days,
+            "loaded_at": datetime.now(timezone(timedelta(hours=8))),
+        },
+    }
