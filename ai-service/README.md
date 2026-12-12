@@ -300,7 +300,7 @@ Yang dibutuhkan server hanya `app/`, `models/restock_model.joblib`, dan `require
 ## 12. Tautan model
 
 File model: `models/restock_model.joblib` (sekitar 1 KB, **ikut Git** supaya server deploy memilikinya; dibuat ulang oleh notebook 02).
-Tautan unduh (Google Drive, akses dibagikan ke capstone@student.devacademy.id): [ISI: link Google Drive]
+Link (akses dibagikan ke capstone@student.devacademy.id): [https://drive.google.com/file/d/1dWAjXfYkOSPRYYScbK0tSt7ZZQa6UWOb/view?usp=drive_link]
 
 Cara memuat: taruh file di `models/restock_model.joblib` (atau atur `MODEL_PATH` di `.env`), lalu jalankan layanan. File berisi model, daftar fitur, dan daftar kategori. File hanya dijamin terbaca dengan scikit-learn 1.9.1 (versi saat pelatihan).
 
