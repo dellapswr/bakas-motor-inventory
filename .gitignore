@@ -71,3 +71,9 @@ Desktop.ini
 *.tmp
 temp/
 tmp/
+
+# Data Science - Private Datasets
+/data-science/data/private/
+
+# Streamlit private credentials
+/data-science/.streamlit/secrets.toml
