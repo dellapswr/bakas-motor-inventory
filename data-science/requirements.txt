@@ -1,6 +1,19 @@
+# Core Data Science
+pandas==2.3.3
+numpy==2.5.4
 
-pandas>=2.0.0
-numpy>=1.24.0
+# Dashboard Development (Della)
+streamlit==1.67.0
+plotly==7.1.0
+
+# PostgreSQL Database Integration (Della)
+psycopg==3.3.10
+python-dotenv==1.2.4
+
+# TLS Certificate Verification
+certifi==2026.11.20
+
+# Data Analysis and Visualization (Adelia)
 matplotlib>=3.7.0
 seaborn>=0.12.0
 openpyxl>=3.1.0
