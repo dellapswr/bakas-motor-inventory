@@ -1,0 +1,9 @@
+rack_location,category,total_sku,total_current_stock,total_qty_out,need_restock_items
+Rak A1,Oli Mesin,16,268,509,0
+Rak A2,Oli Mesin,10,179,332,1
+Rak B1,Kampas Rem,12,164,446,2
+Rak B2,Kampas Rem,14,181,493,4
+Rak C1,Ban,13,134,258,1
+Rak C2,Ban,13,134,182,1
+Rak D1,Aki,18,148,275,2
+Rak D2,Aki,8,72,134,0
