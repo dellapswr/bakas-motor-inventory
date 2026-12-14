@@ -1,0 +1,775 @@
+{
+  "info": {
+    "_postman_id": "d44cfa65-a965-44e1-b0fb-2b9c9b271cf1",
+    "name": "Bakas Motor API",
+    "description": "Koleksi tes API Bakas Motor. Impor dan pilih environment Bakas Motor Local sebelum menjalankan request berurutan. Token dan data uji disimpan di environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "owner_bakas",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "transactionDate",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "searchTerm",
+      "value": "Postman",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Login",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login berhasil (200)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test('Respons berisi token dan user', function () {",
+              "    pm.expect(body.status).to.eql('success');",
+              "    pm.expect(body.data.token).to.be.a('string').and.not.empty;",
+              "    pm.expect(body.data.refresh_token).to.be.a('string').and.not.empty;",
+              "    pm.expect(body.data.user.username).to.eql(pm.environment.get('username'));",
+              "});",
+              "if (body.data && body.data.token) {",
+              "    pm.environment.set('token', body.data.token);",
+              "    pm.environment.set('refreshToken', body.data.refresh_token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "2. Daftar Barang",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "items"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Daftar barang berhasil (200)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Respons data berupa array', function () {",
+              "    pm.expect(pm.response.json().data).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "2a. Cari Barang",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const categoryId = pm.environment.get('categoryId');",
+              "if (!categoryId) {",
+              "    pm.request.url.removeQueryParams('category_id');",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Pencarian barang berhasil (200)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test('Respons pencarian berupa array', function () {",
+              "    pm.expect(body.status).to.eql('success');",
+              "    pm.expect(body.data).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/items?search={{searchTerm}}&category_id={{categoryId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "items"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": "{{searchTerm}}"
+            },
+            {
+              "key": "category_id",
+              "value": "{{categoryId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. Tambah Barang Uji",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const stamp = Date.now();",
+              "pm.environment.set('itemName', `Postman Test Item ${stamp}`);",
+              "pm.environment.set('transactionDate', new Date().toISOString().slice(0, 10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Barang berhasil dibuat (201)', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test('Barang memiliki kategori dan ID', function () {",
+              "    pm.expect(body.status).to.eql('success');",
+              "    pm.expect(body.data.id).to.exist;",
+              "    pm.expect(body.data.category_name).to.eql('Postman Test');",
+              "});",
+              "if (body.data && body.data.id) {",
+              "    pm.environment.set('itemId', String(body.data.id));",
+              "    pm.environment.set('categoryId', String(body.data.category_id));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{itemName}}\",\n  \"category_name\": \"Postman Test\",\n  \"unit\": \"Pcs\",\n  \"stock\": 20,\n  \"min_stock\": 5,\n  \"cost_price\": 10000,\n  \"selling_price\": 15000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/items",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "items"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. Perbarui Barang Uji",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{itemName}} Updated\",\n  \"selling_price\": 16000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/items/{{itemId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "items",
+            "{{itemId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Perbarui barang berhasil (200)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Nama barang telah diperbarui', function () {",
+              "    pm.expect(pm.response.json().data.name).to.include('Updated');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "5. Transaksi Barang Masuk (IN)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transaction_date\": \"{{transactionDate}}\",\n  \"type\": \"IN\",\n  \"items\": [\n    {\n      \"item_id\": {{itemId}},\n      \"quantity\": 2,\n      \"total_cost\": 22000\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const itemId = Number(pm.environment.get('itemId'));",
+              "if (!Number.isInteger(itemId) || itemId <= 0) {",
+              "    console.error('itemId belum tersedia. Jalankan request 3. Tambah Barang Uji terlebih dahulu.');",
+              "    pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Transaksi IN berhasil (201)', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "const rows = pm.response.json().data.transactions;",
+              "pm.test('Transaksi IN menyertakan harga modal baru', function () {",
+              "    pm.expect(rows).to.have.lengthOf(1);",
+              "    pm.expect(rows[0].updated_cost_price).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "6. Transaksi Barang Keluar (OUT)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transaction_date\": \"{{transactionDate}}\",\n  \"type\": \"OUT\",\n  \"items\": [\n    {\n      \"item_id\": {{itemId}},\n      \"quantity\": 1\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const itemId = Number(pm.environment.get('itemId'));",
+              "if (!Number.isInteger(itemId) || itemId <= 0) {",
+              "    console.error('itemId belum tersedia. Jalankan request 3. Tambah Barang Uji terlebih dahulu.');",
+              "    pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Transaksi OUT berhasil (201)', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "const rows = pm.response.json().data.transactions;",
+              "pm.test('Transaksi OUT tidak menyertakan harga modal baru', function () {",
+              "    pm.expect(rows).to.have.lengthOf(1);",
+              "    pm.expect(rows[0]).not.to.have.property('updated_cost_price');",
+              "    pm.expect(rows[0].total_cost).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "7. Riwayat Transaksi",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/transactions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "transactions"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Riwayat transaksi berhasil (200)', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().data).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "7a. Hapus Barang dengan Riwayat (409)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/items/{{itemId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "items",
+            "{{itemId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const itemId = Number(pm.environment.get('itemId'));",
+              "if (!Number.isInteger(itemId) || itemId <= 0) {",
+              "    console.error('itemId belum tersedia. Jalankan request 3. Tambah Barang Uji terlebih dahulu.');",
+              "    pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Barang dengan riwayat transaksi ditolak (409)', function () {",
+              "    pm.response.to.have.status(409);",
+              "    pm.expect(pm.response.json().message).to.include('riwayat transaksi');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "8. Rekomendasi Restock AI",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"as_of_date\": \"{{transactionDate}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ai/recommendations",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ai",
+            "recommendations"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rekomendasi berhasil (200)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const recommendationData = pm.response.json().data;",
+              "pm.test('Respons AI memiliki ringkasan dan status fallback', function () {",
+              "    pm.expect(recommendationData.summary.total_items_analyzed).to.be.a('number');",
+              "    pm.expect(recommendationData.fallback_used).to.be.a('boolean');",
+              "    pm.expect(recommendationData.recommendations).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "9. Chat AI",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Apa arti stok minimum dan lead time?\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/ai/chat",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ai",
+            "chat"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const body = pm.response.json();",
+              "pm.test('Chat AI merespons sesuai kontrak', function () {",
+              "    pm.expect([200, 429, 503, 504]).to.include(pm.response.code);",
+              "});",
+              "if (pm.response.code === 200) {",
+              "    pm.test('Chat AI mengembalikan reply dan status scope', function () {",
+              "        pm.expect(body.data.reply).to.be.a('string').and.not.empty;",
+              "        pm.expect(body.data.in_scope).to.be.a('boolean');",
+              "    });",
+              "} else {",
+              "    pm.test('Error chatbot memiliki pesan', function () {",
+              "        pm.expect(body.status).to.eql('fail');",
+              "        pm.expect(body.message).to.be.a('string').and.not.empty;",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "10. Refresh Token",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/refresh",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "refresh"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Refresh token berhasil (200)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const refreshedSession = pm.response.json().data;",
+              "pm.test('Token dirotasi', function () {",
+              "    pm.expect(refreshedSession.token).to.be.a('string').and.not.empty;",
+              "    pm.expect(refreshedSession.refresh_token).to.be.a('string').and.not.empty;",
+              "    pm.expect(refreshedSession.refresh_token).to.not.eql(pm.environment.get('refreshToken'));",
+              "});",
+              "pm.environment.set('token', refreshedSession.token);",
+              "pm.environment.set('refreshToken', refreshedSession.refresh_token);"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "11. Logout",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auth/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "logout"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Logout berhasil (200)', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().data).to.eql(null);",
+              "});",
+              "pm.environment.set('refreshToken', '');"
+            ]
+          }
+        }
+      ],
+      "response": []
+    }
+  ]
+}

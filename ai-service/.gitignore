@@ -1,0 +1,14 @@
+# Rahasia: jangan pernah di-commit
+.env
+
+# Python dan alat bantu
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Data hasil olahan notebook 01 (dibuat ulang dengan menjalankan notebook).
+# models/restock_model.joblib SENGAJA ikut Git (file kecil) supaya server deploy punya modelnya.
+data/raw/
+data/processed/

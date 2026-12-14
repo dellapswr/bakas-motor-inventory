@@ -1,0 +1,15 @@
+pemeriksaan,hasil,detail
+Master: item_id unik,LULUS,104 SKU dari 104 baris
+Master: tidak ada nilai kosong,LULUS,0 sel kosong
+Master: jumlah kategori,LULUS,"Aki, Ban, Kampas Rem, Oli Mesin"
+Master: stok minimum = 50% kapasitas normal (aturan owner),LULUS,min_stock_threshold dibanding normal_stock_capacity
+Transaksi: tanpa baris atau ID ganda,LULUS,0 baris/ID ganda
+Transaksi: tx_type hanya IN atau OUT,LULUS,"{'OUT': 2308, 'IN': 324}"
+Transaksi: tanggal berformat YYYY-MM-DD,LULUS,2026-09-25 sampai 2026-11-23 (60 hari)
+Transaksi: setiap SKU ada di master,LULUS,0 baris dengan SKU tidak dikenal
+Transaksi: quantity bilangan bulat positif,LULUS,"min 1, maks 21"
+Transaksi: order_date terisi untuk IN dan kosong untuk OUT,LULUS,"2308 sel kosong, semuanya milik 2308 transaksi OUT"
+Transaksi: lead_time_days (IN) = tx_date - order_date,LULUS,"lead time yang muncul: [0, 1] hari"
+Semua baris berlabel SYNTHETIC_DUMMY,LULUS,master dan transaksi
+Stok berjalan tidak pernah negatif,LULUS,stok minimum 0; 3 SKU pernah mencapai 0
+Stok akhir hitungan sendiri = current_stock di ringkasan DS,LULUS,dibanding synthetic_sparepart_summary.csv

@@ -1,0 +1,75 @@
+keluarga,pengaturan,MAE_cv
+Poisson GLM ringkas,alpha=0.0,1.4790970981004492
+Poisson GLM lengkap,alpha=0.0,1.4952766526783465
+Poisson GLM ringkas,alpha=0.003,1.4790804139694234
+Poisson GLM lengkap,alpha=0.003,1.4930143314746136
+Poisson GLM ringkas,alpha=0.01,1.479145129631494
+Poisson GLM lengkap,alpha=0.01,1.490480366447775
+Poisson GLM ringkas,alpha=0.03,1.4794643162901393
+Poisson GLM lengkap,alpha=0.03,1.4877864430857526
+Poisson GLM ringkas,alpha=0.1,1.4820306732388921
+Poisson GLM lengkap,alpha=0.1,1.4866087093890434
+Poisson GLM ringkas,alpha=0.3,1.4957252240513499
+Poisson GLM lengkap,alpha=0.3,1.493781366256534
+Poisson GLM ringkas,alpha=1.0,1.5597148478922256
+Poisson GLM lengkap,alpha=1.0,1.526761838657171
+Random Forest,"depth=3, leaf=10",1.5207599288315272
+Random Forest,"depth=3, leaf=30",1.5278435691309886
+Random Forest,"depth=3, leaf=60",1.5258088660366107
+Random Forest,"depth=3, leaf=120",1.5293892542266347
+Random Forest,"depth=6, leaf=10",1.5443065876475934
+Random Forest,"depth=6, leaf=30",1.5362310752563146
+Random Forest,"depth=6, leaf=60",1.5339791179592577
+Random Forest,"depth=6, leaf=120",1.529920660418229
+Random Forest,"depth=10, leaf=10",1.5761664371647763
+Random Forest,"depth=10, leaf=30",1.5409833504375392
+Random Forest,"depth=10, leaf=60",1.5341292145211256
+Random Forest,"depth=10, leaf=120",1.529920660418229
+Gradient Boosting (squared),"lr=0.03, iter=50, leaf=40, depth=2",1.531214178019448
+Gradient Boosting (squared),"lr=0.03, iter=50, leaf=40, depth=3",1.5314694056703706
+Gradient Boosting (squared),"lr=0.03, iter=50, leaf=100, depth=2",1.5318236983106444
+Gradient Boosting (squared),"lr=0.03, iter=50, leaf=100, depth=3",1.529775594854268
+Gradient Boosting (squared),"lr=0.03, iter=50, leaf=200, depth=2",1.530152317635724
+Gradient Boosting (squared),"lr=0.03, iter=50, leaf=200, depth=3",1.5261383148544945
+Gradient Boosting (squared),"lr=0.03, iter=150, leaf=40, depth=2",1.5115889743399527
+Gradient Boosting (squared),"lr=0.03, iter=150, leaf=40, depth=3",1.524760325967011
+Gradient Boosting (squared),"lr=0.03, iter=150, leaf=100, depth=2",1.512991239534169
+Gradient Boosting (squared),"lr=0.03, iter=150, leaf=100, depth=3",1.5260345488151255
+Gradient Boosting (squared),"lr=0.03, iter=150, leaf=200, depth=2",1.5132382606516028
+Gradient Boosting (squared),"lr=0.03, iter=150, leaf=200, depth=3",1.5142922554776124
+Gradient Boosting (squared),"lr=0.1, iter=50, leaf=40, depth=2",1.509725978455841
+Gradient Boosting (squared),"lr=0.1, iter=50, leaf=40, depth=3",1.5274994385126865
+Gradient Boosting (squared),"lr=0.1, iter=50, leaf=100, depth=2",1.5150813660930527
+Gradient Boosting (squared),"lr=0.1, iter=50, leaf=100, depth=3",1.5300699756570577
+Gradient Boosting (squared),"lr=0.1, iter=50, leaf=200, depth=2",1.5126699289474999
+Gradient Boosting (squared),"lr=0.1, iter=50, leaf=200, depth=3",1.515582173400151
+Gradient Boosting (squared),"lr=0.1, iter=150, leaf=40, depth=2",1.535938065374639
+Gradient Boosting (squared),"lr=0.1, iter=150, leaf=40, depth=3",1.5576694533509328
+Gradient Boosting (squared),"lr=0.1, iter=150, leaf=100, depth=2",1.5300427313006282
+Gradient Boosting (squared),"lr=0.1, iter=150, leaf=100, depth=3",1.562381362123541
+Gradient Boosting (squared),"lr=0.1, iter=150, leaf=200, depth=2",1.5213261856189415
+Gradient Boosting (squared),"lr=0.1, iter=150, leaf=200, depth=3",1.5305309131582054
+Gradient Boosting (poisson),"lr=0.03, iter=50, leaf=40, depth=2",1.5286403352457618
+Gradient Boosting (poisson),"lr=0.03, iter=50, leaf=40, depth=3",1.5341738307706225
+Gradient Boosting (poisson),"lr=0.03, iter=50, leaf=100, depth=2",1.5284883353836851
+Gradient Boosting (poisson),"lr=0.03, iter=50, leaf=100, depth=3",1.5265065481591988
+Gradient Boosting (poisson),"lr=0.03, iter=50, leaf=200, depth=2",1.5219228431082605
+Gradient Boosting (poisson),"lr=0.03, iter=50, leaf=200, depth=3",1.5283504758034947
+Gradient Boosting (poisson),"lr=0.03, iter=150, leaf=40, depth=2",1.5082475607587928
+Gradient Boosting (poisson),"lr=0.03, iter=150, leaf=40, depth=3",1.5169582198937637
+Gradient Boosting (poisson),"lr=0.03, iter=150, leaf=100, depth=2",1.5063929383053767
+Gradient Boosting (poisson),"lr=0.03, iter=150, leaf=100, depth=3",1.5103713912137984
+Gradient Boosting (poisson),"lr=0.03, iter=150, leaf=200, depth=2",1.5084296933259136
+Gradient Boosting (poisson),"lr=0.03, iter=150, leaf=200, depth=3",1.5140666266132559
+Gradient Boosting (poisson),"lr=0.1, iter=50, leaf=40, depth=2",1.5097957799006536
+Gradient Boosting (poisson),"lr=0.1, iter=50, leaf=40, depth=3",1.5195664285217696
+Gradient Boosting (poisson),"lr=0.1, iter=50, leaf=100, depth=2",1.5057858661812098
+Gradient Boosting (poisson),"lr=0.1, iter=50, leaf=100, depth=3",1.514190496274926
+Gradient Boosting (poisson),"lr=0.1, iter=50, leaf=200, depth=2",1.5078686957083576
+Gradient Boosting (poisson),"lr=0.1, iter=50, leaf=200, depth=3",1.5147200945882544
+Gradient Boosting (poisson),"lr=0.1, iter=150, leaf=40, depth=2",1.5346779147368463
+Gradient Boosting (poisson),"lr=0.1, iter=150, leaf=40, depth=3",1.561952270432639
+Gradient Boosting (poisson),"lr=0.1, iter=150, leaf=100, depth=2",1.528687104115947
+Gradient Boosting (poisson),"lr=0.1, iter=150, leaf=100, depth=3",1.550208994826166
+Gradient Boosting (poisson),"lr=0.1, iter=150, leaf=200, depth=2",1.5158322867043803
+Gradient Boosting (poisson),"lr=0.1, iter=150, leaf=200, depth=3",1.5276184558353911

@@ -1,0 +1,9 @@
+# Dependensi untuk MENJALANKAN layanan (dipakai server deploy). Versi dikunci sama dengan lingkungan lokal.
+fastapi==0.163.1
+uvicorn[standard]==0.54.0
+pydantic==2.14.3
+python-dotenv==1.2.4
+numpy==2.4.6
+scikit-learn==1.9.1
+joblib==1.6.0
+google-genai==3.4.0
