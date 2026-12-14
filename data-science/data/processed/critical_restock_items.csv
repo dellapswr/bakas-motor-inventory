@@ -1,0 +1,12 @@
+item_id,item_name,category,rack_location,unit,cost_price,selling_price,opening_stock,normal_stock_capacity,min_stock_threshold,data_source_type,total_qty_in,tx_in_count,total_qty_out,tx_out_count,current_stock,movement_category,avg_daily_out,estimated_days_left,restock_status,suggested_restock_qty
+SPR-0039,Kampas Rem Belakang Beat,Kampas Rem,Rak B2,Set,89000,119000,5,16,8,SYNTHETIC_DUMMY,44,5,45,35,4,Fast-Moving,0.75,5.3,Perlu Restock,12
+SPR-0069,Ban Tubeless 120/70-14,Ban,Rak C1,Pcs,160000,192000,2,12,6,SYNTHETIC_DUMMY,28,4,25,23,5,Fast-Moving,0.42,11.9,Perlu Restock,7
+SPR-0038,Kampas Rem Depan Beat,Kampas Rem,Rak B1,Set,123000,148000,3,21,10,SYNTHETIC_DUMMY,41,3,37,29,7,Fast-Moving,0.62,11.3,Perlu Restock,14
+SPR-0040,Kampas Rem Depan Vario 125,Kampas Rem,Rak B2,Set,71000,85000,1,16,8,SYNTHETIC_DUMMY,47,5,41,37,7,Fast-Moving,0.68,10.3,Perlu Restock,9
+SPR-0081,Aki Kering 12V 5Ah,Aki,Rak D1,Pcs,305000,355000,7,15,8,SYNTHETIC_DUMMY,29,4,29,28,7,Fast-Moving,0.48,14.6,Perlu Restock,8
+SPR-0016,Oli Mesin Matic 20W-40 0.8L,Oli Mesin,Rak A2,Botol,36000,42000,15,19,10,SYNTHETIC_DUMMY,36,4,41,38,10,Fast-Moving,0.68,14.7,Perlu Restock,9
+SPR-0045,Kampas Rem Belakang Scoopy,Kampas Rem,Rak B2,Set,120000,160000,17,20,10,SYNTHETIC_DUMMY,33,3,40,34,10,Fast-Moving,0.67,14.9,Perlu Restock,10
+SPR-0049,Kampas Rem Belakang NMAX,Kampas Rem,Rak B1,Set,37000,44000,19,20,10,SYNTHETIC_DUMMY,30,3,39,34,10,Fast-Moving,0.65,15.4,Perlu Restock,10
+SPR-0066,Ban Tubeless 60/90-14,Ban,Rak C2,Pcs,215000,273000,1,10,5,SYNTHETIC_DUMMY,19,3,15,14,5,Slow-Moving,0.25,20.0,Perlu Restock,5
+SPR-0102,Aki MF 12V 7Ah,Aki,Rak D1,Pcs,259000,321000,7,13,6,SYNTHETIC_DUMMY,14,2,15,13,6,Slow-Moving,0.25,24.0,Perlu Restock,7
+SPR-0027,Kampas Rem Depan Cakram Matic,Kampas Rem,Rak B2,Set,104000,133000,15,15,8,SYNTHETIC_DUMMY,14,2,22,20,7,Slow-Moving,0.37,18.9,Perlu Restock,8

@@ -10,6 +10,12 @@ dependencies:
   - streamlit=1.67.0
   - plotly=7.1.0
 
+  # Data Analysis and Visualization (Adelia)
+  - matplotlib>=3.7.0
+  - seaborn>=0.12.0
+  - openpyxl>=3.1.0
+  - ipykernel>=6.0.0
+
   # PostgreSQL client library
   - libpq=18.7
 
