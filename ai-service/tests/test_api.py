@@ -66,7 +66,7 @@ def test_health_dengan_model(toy_model):
 
 def test_file_model_tidak_lengkap_memakai_fallback(monkeypatch, tmp_path):
     path = tmp_path / "rusak.joblib"
-    joblib.dump({"model": "bukan model"}, path)               # tidak punya 'features'
+    joblib.dump({"model": "bukan model"}, path)               # key 'features' tidak ada
     monkeypatch.setenv("MODEL_PATH", str(path))
     with TestClient(app) as c:
         assert c.get("/health").json()["model_loaded"] is False
@@ -75,10 +75,10 @@ def test_file_model_tidak_lengkap_memakai_fallback(monkeypatch, tmp_path):
 # ---------- validasi input ----------
 @pytest.mark.parametrize("payload", [
     {"as_of_date": "2026-06-15", "items": []},
-    {"items": [make_item()]},                                              # as_of_date hilang
+    {"items": [make_item()]},                                              # as_of_date kosong
     body(as_of="15-06-2026"),                                             # format tanggal salah
-    body([make_item(daily_outflow_history=HISTORY[:27])]),                # riwayat < 28 hari
-    body([make_item(daily_outflow_history=[-1] + HISTORY[1:])]),          # nilai negatif
+    body([make_item(daily_outflow_history=HISTORY[:27])]),                # riwayat kurang dari 28 hari
+    body([make_item(daily_outflow_history=[-1] + HISTORY[1:])]),          # ada nilai minus
     body([make_item(current_stock=-2)]),
 ])
 def test_input_tidak_valid_422(no_model, payload):
@@ -154,18 +154,18 @@ def test_plan_perlu_restock_tapi_belum_mendesak():
 
 
 def test_plan_stok_tidak_cukup_menunggu_lead_time():
-    # kebutuhan 3 hari lead time = 70/7*3 = 30 > stok 20 meski stok di atas minimum
+    # kebutuhan selama 3 hari lead time = 70/7*3 = 30 > stok 20, biarpun masih di atas stok minimum
     _, pr = plan_restock(70.0, item_obj(current_stock=20, min_stock=5, lead_time_days=3))
     assert pr == "tinggi"
 
 
 def test_plan_stok_sama_dengan_minimum_prioritas_tinggi():
-    # aturan owner: pesan lagi saat stok tinggal setengah (stok <= min_stock)
+    # aturan dari owner: reorder pas stok tinggal setengah (stok <= min_stock)
     _, pr = plan_restock(2.0, item_obj(current_stock=5, min_stock=5))
     assert pr == "tinggi"
 
 
-# ---------- model asli (dilewati bila belum ada) ----------
+# ---------- model asli (skip kalau belum di-train) ----------
 @pytest.mark.skipif(not (REAL_MODEL.exists() and REAL_DAILY.exists() and REAL_ITEMS.exists()),
                     reason="model asli atau data processed belum ada (jalankan notebook 01 dan 02)")
 def test_model_asli_hasil_api_sama_dengan_perhitungan_independen(monkeypatch):
@@ -182,7 +182,7 @@ def test_model_asli_hasil_api_sama_dengan_perhitungan_independen(monkeypatch):
         payload_items.append(make_item(item_id=n, name=it["name"], category=it["category"], current_stock=10,
                                        min_stock=int(it["min_stock"]), lead_time_days=1,
                                        daily_outflow_history=w.tolist()))
-        # perhitungan independen (pandas), tanpa memakai app/features.py
+        # hitung manual pakai pandas tanpa lewat app/features.py
         vals = w.to_numpy()
         nz = np.flatnonzero(vals > 0)
         row = {"log_demand_7": np.log1p(7 * w.iloc[-7:].mean()), "log_demand_14": np.log1p(7 * w.iloc[-14:].mean()),

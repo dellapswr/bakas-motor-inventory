@@ -12,15 +12,15 @@ class RestockItem(BaseModel):
     category: str
     current_stock: int = Field(ge=0)
     min_stock: int = Field(ge=0)
-    # Opsional. Bakas Motor: barang biasanya datang di hari yang sama atau H+1, jadi bawaannya 1 hari.
+    # Opsional. Di Bakas Motor, barang biasanya sampai hari itu juga atau H+1, jadi default-nya 1 hari
     lead_time_days: int = Field(default=1, ge=0)
-    # barang keluar per hari, urutan dari paling lama ke terbaru.
-    # Elemen terakhir adalah barang keluar pada tanggal as_of_date.
+    # Data barang keluar harian, urut dari yang paling lama ke terbaru.
+    # Elemen paling akhir = jumlah keluar tepat di tanggal as_of_date.
     daily_outflow_history: List[NonNegInt] = Field(min_length=MIN_HISTORY_DAYS, max_length=365)
 
 
 class RestockRequest(BaseModel):
-    as_of_date: date  # tanggal hari terakhir pada riwayat
+    as_of_date: date  # tanggal terakhir di deret riwayat
     items: List[RestockItem] = Field(min_length=1, max_length=200)
 
 

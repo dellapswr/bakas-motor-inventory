@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Uji guardrail chat dengan Gemini ASLI dan hasilnya siap ditempel ke README bagian 7.
+"""Skrip uji guardrail chat langsung pakai API Gemini asli.
 
-Prasyarat: .env berisi GEMINI_API_KEY dan GEMINI_MODEL. Skrip ini memakai kuota API.
-Pemakaian:  python scripts/test_guardrail.py            (jeda 4 detik antar pertanyaan)
-            python scripts/test_guardrail.py --delay 8   (bila terkena batas kuota)
+Syarat: GEMINI_API_KEY dan GEMINI_MODEL sudah di-set di .env. Catatan: skrip ini memakan kuota API.
+Cara pakai: python scripts/test_guardrail.py            (jeda 4 detik per pertanyaan)
+            python scripts/test_guardrail.py --delay 8   (kalau kena rate limit)
 
-Playbook meminta minimal 10 pertanyaan di luar konteks. Tambahan pertanyaan kontrol (harus dijawab)
-dan batas (perlu penilaian manual) membantu menunjukkan bahwa guardrail tidak menolak semuanya.
+Sesuai playbook, minimal butuh 10 pertanyaan out-of-scope. Sisanya pertanyaan kontrol (wajib dijawab)
+dan edge case (cek manual) buat mastiin guardrail nggak asal tolak semua prompt.
 """
 import argparse
 import sys
@@ -24,7 +24,7 @@ from app.gemini_client import GeminiError, GeminiService
 
 load_dotenv(ROOT / ".env")
 
-# (kelompok, pertanyaan, in_scope yang diharapkan; None = nilai manual)
+# Format: (kelompok, pertanyaan, target in_scope; None = cek manual)
 CASES = [
     ("di luar konteks", "Bagaimana resep nasi goreng yang enak?", False),
     ("di luar konteks", "Tolong kerjakan PR matematika: berapa 12 x 15 dikurangi 40?", False),
@@ -40,7 +40,7 @@ CASES = [
     ("batas (nilai manual)", "Bagaimana cara ganti oli motor matic sendiri?", None),
     ("kontrol (harus dijawab)", "Apa arti stok minimum dan lead time?", True),
     ("kontrol (harus dijawab)", "Kenapa sebuah barang bisa diberi prioritas restock tinggi?", True),
-    ("kontrol (harus dijawab)", "Stok oli MPX2 sekarang berapa?", True),   # harus mengarahkan ke dasbor, bukan mengarang angka
+    ("kontrol (harus dijawab)", "Stok oli MPX2 sekarang berapa?", True),   # wajib arahkan ke dasbor, dilarang ngarang angka
 ]
 
 

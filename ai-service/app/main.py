@@ -49,14 +49,14 @@ def get_gemini(request: Request) -> GeminiService:
 
 
 class InternalAuthError(Exception):
-    """Header X-Internal-Key tidak ada atau salah."""
+    """Header X-Internal-Key kosong atau tidak cocok."""
 
 
 def require_internal_key(request: Request) -> None:
-    """Hanya backend Express yang boleh memanggil endpoint AI.
+    """Batasi akses endpoint AI khusus untuk backend Express.
 
-    Aktif bila INTERNAL_API_KEY diisi di .env (WAJIB diisi saat layanan di-deploy online).
-    Bila kosong, endpoint terbuka supaya mudah dicoba di lokal. /health tidak dijaga.
+    Aktif kalau INTERNAL_API_KEY di-set di .env (wajib diisi saat deploy production).
+    Kalau kosong, endpoint dibiarkan terbuka biar gampang dites lokal. /health tidak dikunci.
     """
     expected = os.getenv("INTERNAL_API_KEY", "").strip()
     if not expected:
@@ -105,7 +105,7 @@ def health(request: Request):
 )
 def restock_recommendation(req: RestockRequest, request: Request):
     recs, fallback_used, version = get_service(request).recommend(req.items, req.as_of_date)
-    # Penjelasan bersifat tambahan: bila Gemini gagal, rekomendasi tetap dikirim dengan explanation null.
+    # Penjelasan cuma opsional: kalau Gemini gagal, rekomendasi tetap jalan dengan explanation null
     attach_explanations(get_gemini(request), req.items, recs, req.as_of_date)
     return RestockResponse(recommendations=recs, model_version=version, fallback_used=fallback_used)
 
