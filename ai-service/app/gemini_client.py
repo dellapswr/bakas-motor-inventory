@@ -1,7 +1,7 @@
-"""Pembungkus tipis untuk Gemini API.
+"""Wrapper tipis untuk Gemini API.
 
-Semua pemanggilan SDK ada di file ini supaya mudah diganti atau ditiru (mock) saat tes.
-Kegagalan diterjemahkan menjadi tiga jenis error yang sudah ada di kontrak API:
+Semua pemanggilan SDK dikumpulkan di sini supaya gampang diganti atau di-mock saat testing.
+Setiap error dipetakan ke tiga status standar sesuai kontrak API:
 429 AI_QUOTA_EXCEEDED, 504 AI_TIMEOUT, 503 AI_UNAVAILABLE.
 """
 import logging
@@ -9,7 +9,7 @@ import os
 
 log = logging.getLogger("ai-service")
 
-# Nilai bawaan dari .env.example dianggap belum diisi.
+# Placeholder dari .env.example dianggap belum diisi
 _PLACEHOLDERS = {"", "isi_api_key_di_sini", "isi_nama_model_sesuai_dokumentasi_google_ai_studio"}
 
 
@@ -56,7 +56,7 @@ class GeminiService:
             from google.genai import types
             self._client = genai.Client(
                 api_key=self.api_key,
-                http_options=types.HttpOptions(timeout=int(self.timeout * 1000)),  # milidetik
+                http_options=types.HttpOptions(timeout=int(self.timeout * 1000)),  # dalam milidetik
             )
         return self._client
 
@@ -84,7 +84,7 @@ class GeminiService:
 
     @staticmethod
     def _translate(e: Exception) -> GeminiError:
-        """Ubah error SDK atau jaringan menjadi error kontrak. Jangan mencatat API key."""
+        """Mapping error SDK/jaringan ke exception kontrak API. Jangan log API key."""
         code = getattr(e, "code", None)
         status = str(getattr(e, "status", "") or "")
         name = type(e).__name__.lower()

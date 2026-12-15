@@ -1,7 +1,7 @@
-"""Pemuatan model dan logika rekomendasi restock.
+"""Loader model dan logika rekomendasi restock.
 
-Fitur dihitung oleh app/features.py, file yang sama dengan yang dipakai notebook 02,
-sehingga tidak ada selisih antara fitur saat pelatihan dan saat melayani request.
+Fitur dihitung lewat app/features.py, modul yang sama dengan notebook 02,
+supaya tidak ada selisih antara fitur saat training dan saat inferensi.
 """
 import logging
 from datetime import date
@@ -12,7 +12,7 @@ import joblib
 import numpy as np
 
 from .features import feature_row, match_category
-from .restock_rules import fallback_demand, plan_restock  # noqa: F401  (plan_restock diekspor ulang untuk tes)
+from .restock_rules import fallback_demand, plan_restock  # noqa: F401  (re-export plan_restock buat kebutuhan testing)
 from .schemas import RestockItem, RestockRecommendation
 
 log = logging.getLogger("ai-service")
@@ -44,7 +44,7 @@ class ModelService:
                 raise ValueError("Isi file model tidak lengkap (butuh 'model' dan 'features')")
             self.bundle, self.error = bundle, None
             log.info("Model dimuat: %s", self.version)
-        except Exception as e:  # file tidak ada, versi library beda, dsb.
+        except Exception as e:  # misal file tidak ketemu, versi library beda, dll.
             self.bundle, self.error = None, f"{type(e).__name__}: {e}"
             log.warning("Model tidak dimuat, memakai fallback aturan. Penyebab: %s", self.error)
 

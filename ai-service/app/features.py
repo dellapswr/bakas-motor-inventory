@@ -1,37 +1,37 @@
-"""Fitur model prediksi kebutuhan 7 hari.
+"""Ekstraksi fitur untuk model prediksi stok 7 hari ke depan.
 
-File ini dipakai BERSAMA oleh notebook 02 (pelatihan) dan layanan FastAPI (inferensi),
-jadi fitur saat melatih dan fitur saat melayani selalu identik. Hanya butuh numpy.
+File ini dipakai bersamaan dengan notebook 02 (training) dan service FastAPI (inferensi),
+supaya fitur saat training dan inferensi selalu sama.
 
-Ide fitur: permintaan harian tiap barang kecil dan hampir acak (data hitung), sehingga
-sinyal terbaik adalah laju rata-rata beberapa hari terakhir. Semua laju dinyatakan
-sebagai "perkiraan kebutuhan 7 hari" lalu diberi log1p supaya cocok dengan model Poisson.
+Karena data transaksi harian tiap barang cenderung kecil dan acak, sinyal
+terbaiknya adalah rata-rata laju keluar barang beberapa hari terakhir. Semua laju
+dinyatakan sebagai perkiraan stok 7 hari lalu di-log1p agar pas dengan model Poisson.
 """
 import math
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-HORIZON_DAYS = 7           # yang diprediksi: total barang keluar 7 hari ke depan
-WINDOW_DAYS = 28           # panjang riwayat terpanjang yang dipakai fitur
-FIRST_ORIGIN_INDEX = 14    # saat melatih, asal prediksi pertama = hari ke-15 (indeks 14)
+HORIZON_DAYS = 7           # target prediksi: total barang keluar 7 hari ke depan
+WINDOW_DAYS = 28           # batas maksimal riwayat historis yang dilihat
+FIRST_ORIGIN_INDEX = 14    # saat training, titik awal prediksi = hari ke-15 (indeks 14)
 
 NUMERIC_FEATURES = [
     "log_demand_7",    # log(1 + 7 x rata-rata barang keluar per hari, 7 hari terakhir)
-    "log_demand_14",   # sama, 14 hari terakhir
-    "log_demand_28",   # sama, 28 hari terakhir
-    "zero_share_28",   # porsi hari tanpa barang keluar dalam 28 hari terakhir (0 sampai 1)
-    "days_since_sale", # hari sejak barang terakhir keluar dalam 28 hari terakhir, dibagi 28
+    "log_demand_14",   # sama, tapi pakai 14 hari terakhir
+    "log_demand_28",   # sama, pakai 28 hari terakhir
+    "zero_share_28",   # rasio hari kosong (tanpa transaksi) dalam 28 hari terakhir (0 sampai 1)
+    "days_since_sale", # jarak hari sejak terakhir kali barang keluar dalam 28 hari terakhir, dibagi 28
 ]
 
 
 def normalize_category(name: str) -> str:
-    """Huruf kecil dan spasi dirapikan, supaya 'Oli Mesin ' dan 'oli mesin' dianggap sama."""
+    """Samakan format teks kategori (huruf kecil dan spasi berlebih dirapikan)."""
     return " ".join(str(name).lower().split())
 
 
 def match_category(category: str, categories: Sequence[str]) -> Optional[str]:
-    """Kembalikan nama kategori yang dikenal model, atau None bila tidak dikenal."""
+    """Cari kecocokan nama kategori di daftar model, atau None kalau tidak ada."""
     key = normalize_category(category)
     for c in categories:
         if normalize_category(c) == key:
@@ -40,7 +40,7 @@ def match_category(category: str, categories: Sequence[str]) -> Optional[str]:
 
 
 def history_features(history: Sequence[float]) -> Dict[str, float]:
-    """Hitung fitur numerik dari riwayat barang keluar harian (urut dari paling lama ke terbaru)."""
+    """Hitung fitur numerik dari deret riwayat harian (urut dari lama ke baru)."""
     h = np.asarray(history, dtype=float)
     if h.size == 0:
         raise ValueError("Riwayat kosong")
@@ -62,7 +62,7 @@ def feature_names(numeric: Sequence[str], categories: Sequence[str]) -> List[str
 
 def feature_row(history: Sequence[float], category: str, names: Sequence[str],
                 categories: Sequence[str]) -> List[float]:
-    """Satu baris fitur dalam urutan `names`. Dipakai layanan saat melayani request."""
+    """Susun satu baris fitur sesuai urutan `names` untuk kebutuhan inferensi API."""
     base = history_features(history)
     matched = match_category(category, categories)
     row = []
@@ -77,10 +77,10 @@ def feature_row(history: Sequence[float], category: str, names: Sequence[str],
 def build_training_rows(daily: np.ndarray, horizon: int = HORIZON_DAYS,
                         first_origin: int = FIRST_ORIGIN_INDEX
                         ) -> Tuple[List[Dict[str, float]], np.ndarray, np.ndarray, np.ndarray]:
-    """Bentuk data latih dari matriks barang keluar harian [jumlah_barang, jumlah_hari].
+    """Bangun dataset training dari matriks harian [jumlah_barang, jumlah_hari].
 
-    Tiap baris = satu barang pada satu "hari asal" t. Fitur hanya memakai hari <= t,
-    target = total barang keluar hari t+1 sampai t+horizon (tidak ada kebocoran masa depan).
+    Tiap baris = satu barang di titik waktu t. Fitur cuma mengambil hari <= t,
+    target = total barang keluar hari t+1 sampai t+horizon (bebas data leakage).
     Mengembalikan (daftar fitur, target, indeks hari asal, indeks barang).
     """
     daily = np.asarray(daily, dtype=float)
@@ -99,7 +99,7 @@ def build_training_rows(daily: np.ndarray, horizon: int = HORIZON_DAYS,
 def design_matrix(rows: Sequence[Dict[str, float]], item_index: Sequence[int],
                   item_categories: Sequence[str], categories: Sequence[str],
                   names: Sequence[str]) -> np.ndarray:
-    """Ubah daftar fitur menjadi matriks numpy sesuai urutan `names` (numerik lalu one-hot kategori)."""
+    """Konversi daftar fitur ke matriks numpy sesuai urutan `names` (numerik lalu one-hot kategori)."""
     out = np.zeros((len(rows), len(names)), dtype=float)
     cat_of = {n: j for j, n in enumerate(names) if n.startswith("cat_")}
     for r, (base, i) in enumerate(zip(rows, item_index)):
