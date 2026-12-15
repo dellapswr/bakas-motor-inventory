@@ -1,10 +1,10 @@
-import { Pool } from 'pg';
+import { createDatabasePool } from '../../../database/pool.js';
 import NotFoundError from '../../../exceptions/not-found-error.js';
 import ClientError from '../../../exceptions/client-error.js';
 
 class TransactionRepositories {
   constructor() {
-    this.pool = new Pool();
+    this.pool = createDatabasePool();
   }
 
   async batchCreate({ userId, type, transactionDate, items }) {

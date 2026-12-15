@@ -1,9 +1,9 @@
-import { Pool } from 'pg';
+import { createDatabasePool } from '../../../database/pool.js';
 import bcrypt from 'bcrypt';
 
 class UserRepositories {
   constructor() {
-    this.pool = new Pool();
+    this.pool = createDatabasePool();
   }
 
   async verifyNewUsername(username) {

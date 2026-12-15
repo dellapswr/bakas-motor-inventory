@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
-import { Pool } from 'pg';
+import { createDatabasePool } from '../../../database/pool.js';
 
 const hashToken = (token) => createHash('sha256').update(token).digest('hex');
 
 export class RefreshTokenRepositories {
-  constructor(pool = new Pool()) {
+  constructor(pool = createDatabasePool()) {
     this.pool = pool;
   }
 

@@ -1,8 +1,8 @@
-import { Pool } from 'pg';
+import { createDatabasePool } from '../../../database/pool.js';
 import ClientError from '../../../exceptions/client-error.js';
 
 export class ItemRepositories {
-  constructor(pool = new Pool()) {
+  constructor(pool = createDatabasePool()) {
     this.pool = pool;
   }
 

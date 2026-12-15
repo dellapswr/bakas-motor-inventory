@@ -18,3 +18,11 @@ Kamus kolom ada di `docs/data-dictionary.md`.
 Folder ini adalah salinan dataset untuk seeder backend; file CSV sumber tidak diubah. Jalankan `npm run seed:synthetic` dari `backend-service/` setelah migrasi database. Seeder mencocokkan master, transaksi, dan ringkasan, memverifikasi label `SYNTHETIC_DUMMY` serta stok akhir, lalu memetakan SKU sumber ke ID integer backend.
 
 Skema backend tidak menyimpan SKU, `rack_location`, `tx_source`, `order_date`, `lead_time_days`, atau label sumber. `transactions.total_cost` dihitung dari `cost_price` master karena file transaksi tidak menyediakan harga per transaksi. Snapshot `current_stock` berakhir pada 23 November 2026, jadi ini bukan stok real-time. Rincian pemetaan dan keterbatasan ada di [struktur-data-bakas-motor.md](../../struktur-data-bakas-motor.md).
+
+## Impor manual menggunakan SQL
+
+Jika ingin memasukkan data melalui pgAdmin atau klien PostgreSQL lain, buka dan jalankan seluruh file [`seed-synthetic.sql`](./seed-synthetic.sql) pada database backend yang sudah menjalankan semua migrasi. Script menambahkan 4 kategori, 104 barang, dan 2.632 transaksi historis. Script tidak menambahkan data ke `ai_recommendation_logs`. Semua perubahan berada dalam satu transaksi; script membatalkan impor jika nama barang dari dataset sudah ada agar data tidak terduplikasi.
+
+Script hanya mengisi tabel `categories`, `items`, dan `transactions` memakai kolom yang tersedia pada migrasi. Script tidak membuat tabel maupun mengubah struktur tabel. ID dibuat oleh kolom `SERIAL` PostgreSQL sebagai angka; SKU sumber hanya dipakai untuk memetakan transaksi ke barang dan tidak disimpan.
+
+Stok barang mengikuti snapshot `current_stock` per 23 November 2026. Biaya transaksi dihitung dari `cost_price` master. SKU hanya digunakan untuk pemetaan selama impor; kolom yang tidak tersedia pada skema migrasi seperti `rack_location`, `tx_source`, dan `order_date` tidak ditambahkan ke tabel. Data ini sepenuhnya simulasi (`SYNTHETIC_DUMMY`), bukan transaksi asli.

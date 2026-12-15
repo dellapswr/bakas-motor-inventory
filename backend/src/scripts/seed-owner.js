@@ -1,13 +1,13 @@
 import 'dotenv/config';
 import bcrypt from 'bcrypt';
-import { Pool } from 'pg';
+import { createDatabasePool } from '../database/pool.js';
 
 const password = process.env.OWNER_PASSWORD;
 if (!password) {
   throw new Error('OWNER_PASSWORD environment variable is required');
 }
 
-const pool = new Pool();
+const pool = createDatabasePool();
 
 try {
   const passwordHash = await bcrypt.hash(password, 10);
