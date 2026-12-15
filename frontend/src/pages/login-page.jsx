@@ -85,7 +85,7 @@ export default function LoginPage() {
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
-              placeholder="owner_bakas"
+              placeholder="Masukkan username"
             />
           </div>
           <div className="field">
