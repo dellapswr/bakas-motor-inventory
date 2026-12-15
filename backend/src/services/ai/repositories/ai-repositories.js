@@ -1,4 +1,4 @@
-import { Pool } from 'pg';
+import { createDatabasePool } from '../../../database/pool.js';
 
 const normalizeModelCategory = (category) => {
   const normalized = (category || '').toLowerCase();
@@ -15,7 +15,7 @@ const normalizeModelCategory = (category) => {
 };
 
 class AiRepositories {
-  constructor(pool = new Pool()) {
+  constructor(pool = createDatabasePool()) {
     this.pool = pool;
   }
 

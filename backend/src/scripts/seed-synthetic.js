@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Pool } from 'pg';
+import { createDatabasePool } from '../database/pool.js';
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const datasetDirectory = path.resolve(
@@ -159,7 +159,7 @@ async function loadAndValidateDataset() {
 
 async function importDataset() {
   const dataset = await loadAndValidateDataset();
-  const pool = new Pool();
+  const pool = createDatabasePool();
   const client = await pool.connect();
 
   try {

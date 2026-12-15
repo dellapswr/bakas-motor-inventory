@@ -35,6 +35,9 @@ Ringkasan tes otomatis, Newman, migrasi, dan seeder tersedia di [hasil-pengujian
    HOST=localhost
    PORT=3000
 
+   DATABASE_URL=postgres://postgres:password_database@localhost:5432/bakas_motor
+
+   # Atau gunakan konfigurasi PG* sebagai fallback:
    PGUSER=postgres
    PGHOST=localhost
    PGPASSWORD=password_database
@@ -49,6 +52,11 @@ Ringkasan tes otomatis, Newman, migrasi, dan seeder tersedia di [hasil-pengujian
    AI_SERVICE_TIMEOUT_MS=150000
    AI_INTERNAL_KEY=
    ```
+
+   `DATABASE_URL` memiliki prioritas utama untuk koneksi aplikasi, migrasi, dan
+   seeder. Jika `DATABASE_URL` kosong, backend menggunakan konfigurasi `PGUSER`,
+   `PGHOST`, `PGPASSWORD`, `PGDATABASE`, dan `PGPORT`. Untuk layanan hosted,
+   gunakan URL database dari provider dan sertakan parameter SSL bila diperlukan.
 
    Buat dua secret berbeda dengan menjalankan perintah berikut dua kali, lalu isi masing-masing ke `ACCESS_TOKEN_KEY` dan `REFRESH_TOKEN_KEY`:
 
