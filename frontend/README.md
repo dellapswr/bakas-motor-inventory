@@ -12,7 +12,10 @@ Antarmuka aplikasi Bakas Motor Inventory Management System. Dibuat dari desain F
 ## Menjalankan
 
 1. Pastikan backend Express sudah berjalan (default `http://localhost:3000`).
-2. Salin `.env.example` menjadi `.env`, sesuaikan `VITE_API_BASE_URL` bila perlu.
+2. Salin `.env.example` menjadi `.env`, lalu sesuaikan:
+   - `VITE_API_BASE_URL` bila alamat backend berbeda.
+   - `VITE_STREAMLIT_URL` dengan URL aplikasi Streamlit untuk halaman Dashboard.
+     Frontend menyematkan aplikasi tersebut menggunakan mode embed.
 3. Pasang dependency dan jalankan:
 
    ```bash
@@ -29,6 +32,7 @@ Build produksi: `npm run build`, hasilnya ada di `dist/`.
 
 | Rute | Halaman | Endpoint yang dipakai |
 | --- | --- | --- |
+| `/dashboard` | Dashboard yang disematkan dari Streamlit | URL dari `VITE_STREAMLIT_URL` |
 | `/login` | Login | `POST /auth/login`, `POST /auth/logout` |
 | `/inventaris` | Daftar, cari, filter kategori, tambah dan ubah barang | `GET/POST /items`, `PUT /items/:id` |
 | `/transaksi` | Catat barang masuk (IN) dan keluar (OUT) dalam satu batch | `POST /transactions` |

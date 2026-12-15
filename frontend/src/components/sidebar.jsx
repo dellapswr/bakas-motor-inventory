@@ -24,7 +24,7 @@ export default function Sidebar() {
           {NAV_ITEMS.map((item) => (
             <li key={item.to}>
               <NavLink to={item.to} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
-                <Icon name={item.icon} size={18} />
+                <Icon name={item.icon} size={24} />
                 {item.label}
               </NavLink>
             </li>
@@ -41,7 +41,7 @@ export default function Sidebar() {
           </span>
         </div>
         <button type="button" className="nav-item logout" onClick={logout}>
-          <Icon name="logout" size={18} />
+          <Icon name="logout" size={24} />
           Keluar
         </button>
       </div>
